@@ -10,3 +10,5 @@ dist/
 !.env.example
 
 dist-server/
+
+backend/target/

@@ -14,8 +14,9 @@
     "test": "playwright test",
     "test:pages": "playwright test --config playwright.pages.config.ts",
     "build:server": "npm run typecheck && vite build --base / --outDir dist-server",
-    "start": "node server/index.mjs",
-    "test:server": "node --test server/index.test.mjs",
+    "start": "java -jar backend/target/codekarke-backend-0.1.0.jar",
+    "test:server": "mvn -B -f backend/pom.xml test",
+    "package:server": "mvn -B -f backend/pom.xml -Pstandalone clean package",
     "test:server:browser": "playwright test --config playwright.server.config.ts"
   },
   "dependencies": {

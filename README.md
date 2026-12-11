@@ -34,14 +34,27 @@ Run `npx playwright install chromium` once, then run `npm test`. Playwright star
 
 To verify the deployment path locally, run `npm run build` followed by `npm run test:pages`. For a manual preview, run `npm run preview` and open the printed URL under `/CodeKarke-AI/`. Regular development with `npm run dev` still uses `/`.
 
-## Run on a production host
+## Run the Java backend in IntelliJ IDEA
 
-With Node.js 24 LTS, install dependencies using `npm ci`, build using `npm run build:server`, and start using `npm start`. This build serves the app at the root of the configured host. Set `HOST` and `PORT` to configure the listener. The defaults are `0.0.0.0` and `3000`. The server exposes `GET /healthz` for load balancer and container checks. Terminate HTTPS at your ingress or reverse proxy.
+The backend is a Spring Boot 4 Maven project. Use JDK 17 or newer.
 
-Run `npm run test:server` after building to check the production listener, asset headers and cache behavior. Run `npm run test:server:browser` to run the full browser suite against the standalone server. GitHub Pages deployments continue to use the standard build.
+1. In IntelliJ IDEA, open `backend/pom.xml` as a project and let Maven import it.
+2. Set the Project SDK to JDK 17 or newer and run `CodeKarkeApplication` from `backend/src/main/java/com/codekarke/learning`. The backend listens on `http://127.0.0.1:8080`.
+3. In a terminal at the repository root, run `npm ci` and `npm run dev`. Open the URL printed by Vite. Vite forwards tutor API requests to Spring Boot.
 
-## Enable the live AI Tutor
+Set `OPENAI_API_KEY` in the IntelliJ run configuration or as a server environment secret to enable real AI responses. Optionally set `OPENAI_MODEL` to choose a different model. The application sends the selected topic and up to nine recent tutor messages to the OpenAI Responses API on submit with `store: false`. It keeps conversation history in the current page. The lesson library and capstones work without an API key.
 
-Set `OPENAI_API_KEY` as a server environment secret, then run `npm run build:server` and `npm start`. `OPENAI_MODEL` optionally overrides `gpt-4.1-mini`. Never put the key in a `VITE_*` variable. The tutor uses the OpenAI Responses API on submit with the selected topic and up to nine recent messages. Requests set `store: false`, and the application keeps conversation history in the current page only. A reverse proxy should preserve the public `Host` header. For an unrestricted public launch, enforce an authenticated or cost-controlled access policy at ingress. The service also applies per-process request and concurrency limits.
+## Build and run the full application
 
-The static GitHub Pages build continues to support courses, practice and projects. Run the standalone server for live tutoring. Server and browser tests mock the provider, so their checks do not require an API key or spend API credit.
+Use Node.js 24 LTS, Maven 3.9 and JDK 17 or newer. From the repository root:
+
+```sh
+npm ci
+npm run build:server
+npm run package:server
+npm start
+```
+
+The Maven build packages the built React frontend and the Java backend into `backend/target/codekarke-backend-0.1.0.jar`. Open `http://127.0.0.1:8080` for the full app. Configure `HOST` and `PORT` in the server environment as needed. `GET /healthz` is available for health checks. For hosting, terminate HTTPS at ingress, preserve the public Host header, and apply authenticated or cost-controlled access before exposing the live tutor publicly.
+
+Run `npm run test:server` for the Java API tests. Run `npm run test:server:browser` after packaging to run the browser tests against the Java server. The tutor tests mock the AI response and require no API credentials. GitHub Pages serves the static learning features. For the live tutor use the Spring Boot deployment.
