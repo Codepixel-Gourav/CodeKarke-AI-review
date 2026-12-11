@@ -11,6 +11,8 @@ CodeKarke AI helps college students, freshers, and job seekers build coding skil
 - **Spring Boot** walks through creating, validating and testing a Java task API.
 - **AI-Assisted Development** covers prompting, reviewing suggestions, writing checks and delivering a small change.
 
+The [course library](#course-library-and-publishing) also includes Git, Linux, Networking and HTTP, HTML/CSS and accessibility, JavaScript, and Python. It supports searching course and lesson titles and filtering by category and level.
+
 My learning brings together lesson progress, quiz activity, project milestones and shortcuts to the next lesson and its AI Tutor. Every course includes examples, quizzes and a capstone project with a saved milestone checklist and verification steps. Completion, the last visited lesson and quiz scores are saved per course in the current browser. Run Java and Spring Boot examples locally with the tools described in the lessons. The AI course uses guided examples and does not need an API key.
 
 ## Run locally
@@ -58,3 +60,7 @@ npm start
 The Maven build packages the built React frontend and the Java backend into `backend/target/codekarke-backend-0.1.0.jar`. Open `http://127.0.0.1:8080` for the full app. Configure `HOST` and `PORT` in the server environment as needed. `GET /healthz` is available for health checks. For hosting, terminate HTTPS at ingress, preserve the public Host header, and apply authenticated or cost-controlled access before exposing the live tutor publicly.
 
 Run `npm run test:server` for the Java API tests. Run `npm run test:server:browser` after packaging to run the browser tests against the Java server. The tutor tests mock the AI response and require no API credentials. GitHub Pages serves the static learning features. For the live tutor use the Spring Boot deployment.
+
+## Course library and publishing
+
+Open **Browse all courses** on the homepage to search the published library. Maintain new lessons in a module under `src/courses/` and keep unpublished material outside the registered catalog. Register a course and its learning level and category in `src/courses/catalog.ts`, and define the capstone in `src/courses/projects.ts`. Keep existing course, lesson and milestone IDs stable so learner progress stays linked to the right content. Run `npm test` for publication integrity and browser checks before publishing. See [production readiness](docs/production.md) for the current launch gates.

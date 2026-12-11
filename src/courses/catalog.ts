@@ -3,27 +3,60 @@ import { javaContinued } from './java-continued'
 import { sql } from './sql'
 import { spring } from './spring'
 import { ai } from './ai'
+import { git, linux, networking } from './foundations/tools'
+import { javascript, python, web } from './foundations/programming'
+
+export const categories = ['Programming', 'Web development', 'Backend and data', 'Developer tools', 'Infrastructure', 'AI'] as const
+export const levels = ['Beginner', 'Intermediate'] as const
 
 export const catalog = [
   {
     id: 'core-java', title: 'Core Java',
     description: 'Write your first Java program, then work with objects, collections, threads and databases.',
+    category: 'Programming', level: 'Beginner',
     language: 'java', lessons: [...topics, ...javaContinued],
   },
   {
     id: 'sql', title: 'SQL',
     description: 'Query a task database with filters, joins and aggregates, then update it inside a transaction.',
+    category: 'Backend and data', level: 'Beginner',
     language: 'sql', lessons: sql,
   },
   {
     id: 'spring-boot', title: 'Spring Boot',
     description: 'Build and test a task API with Spring Boot, JSON responses and request validation.',
+    category: 'Backend and data', level: 'Intermediate',
     language: 'java', lessons: spring,
   },
   {
     id: 'ai-assisted-development', title: 'AI-Assisted Development',
     description: 'Write requirements, review AI suggestions and verify changes with executable checks.',
+    category: 'AI', level: 'Intermediate',
     language: 'text', lessons: ai,
+  },
+  {
+    id: 'git', title: 'Git and Collaboration', category: 'Developer tools', level: 'Beginner',
+    description: 'Track changes, collaborate with branches and review changes safely.', language: 'text', lessons: git,
+  },
+  {
+    id: 'linux', title: 'Linux Command Line', category: 'Infrastructure', level: 'Beginner',
+    description: 'Navigate files, compose commands and read permissions in the shell.', language: 'text', lessons: linux,
+  },
+  {
+    id: 'networking', title: 'Networking and HTTP', category: 'Infrastructure', level: 'Beginner',
+    description: 'Understand DNS, ports, HTTP responses and diagnose services you run.', language: 'text', lessons: networking,
+  },
+  {
+    id: 'web', title: 'HTML, CSS and Accessibility', category: 'Web development', level: 'Beginner',
+    description: 'Build semantic, responsive pages with accessible forms.', language: 'text', lessons: web,
+  },
+  {
+    id: 'javascript', title: 'JavaScript Fundamentals', category: 'Web development', level: 'Beginner',
+    description: 'Transform data, test functions and handle asynchronous requests.', language: 'text', lessons: javascript,
+  },
+  {
+    id: 'python', title: 'Python Fundamentals', category: 'Programming', level: 'Beginner',
+    description: 'Write Python scripts with control flow, dictionaries and CSV files.', language: 'text', lessons: python,
   },
 ] as const
 

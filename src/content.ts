@@ -13,10 +13,10 @@ export const navigation = [
 
 const courseIcons = [Coffee, Database, Leaf, Sparkles] as const
 
-export const courses = catalog.map((course, index) => ({
+export const courses = catalog.slice(0, courseIcons.length).map((course, index) => ({
   course,
   icon: courseIcons[index],
-  difficulty: index < 2 ? 'Beginner' : 'Intermediate',
+  difficulty: course.level,
 }))
 
 export const heroExercise = {

@@ -192,6 +192,7 @@ function PracticeCard({ exercise }: { exercise: (typeof exercises)[number] }) {
 const Course = lazy(() => import('./java/Course'))
 const Tutor = lazy(() => import('./tutor/Tutor'))
 const Dashboard = lazy(() => import('./learning/Dashboard'))
+const Library = lazy(() => import('./library/Library'))
 
 export function App() {
   const [hash, setHash] = useState(() => window.location.hash)
@@ -212,6 +213,10 @@ export function App() {
 
   if (hash === tutorRoute || hash.startsWith(`${tutorRoute}?`)) {
     return <Suspense fallback={<p className="container-shell">Loading AI Tutor…</p>}><Tutor key={hash} hash={hash} /></Suspense>
+  }
+
+  if (hash === '#/library') {
+    return <Suspense fallback={<p className="container-shell">Loading courses…</p>}><Library /></Suspense>
   }
 
   if (hash === '#/learning') {
@@ -235,6 +240,7 @@ function Homepage() {
         <section id="courses" className="section-block container-shell" aria-labelledby="courses-title">
           <SectionHeading id="courses-title" title="Courses">Choose a course and practice each topic with examples, assignments and quizzes.</SectionHeading>
           <CourseGrid />
+          <a className="hero-button outline-button mt-5" href="#/library">Browse all courses <ArrowRight size={16} aria-hidden="true" /></a>
         </section>
         <section id="practice" className="practice-section" aria-labelledby="practice-title">
           <div className="section-block container-shell">

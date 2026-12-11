@@ -43,4 +43,64 @@ export const projects = {
     ],
     checks: 'Temporarily break trimming and show that a check fails. Restore the implementation and confirm the checks pass. Make sure your summary gives a teammate enough information to rerun them.',
   },
+  'git': {
+    title: 'Document a change with Git',
+    goal: 'Create a reviewable change in a local practice repository.',
+    milestones: [
+      ['snapshot', 'Make an initial commit with two notes.'],
+      ['branch', 'Add a third note on a new branch and review its diff.'],
+      ['revert', 'Fast-forward main, revert the change and explain the history.'],
+    ],
+    checks: 'Show the three commits with git log and verify that the final file matches the initial snapshot.',
+  },
+  'linux': {
+    title: 'Build a shell status report',
+    goal: 'Summarize status lines in a local text file using shell tools.',
+    milestones: [
+      ['fixture', 'Create a file with passing and failing status lines.'],
+      ['report', 'Filter exact failures and save the count to a report.'],
+      ['verify', 'Check the report with zero, one and multiple failures.'],
+    ],
+    checks: 'A file with two exact failed lines and one failed-later line should report two failures.',
+  },
+  'networking': {
+    title: 'Write a service diagnosis runbook',
+    goal: 'Explain how to distinguish transport failure, missing endpoints and healthy responses.',
+    milestones: [
+      ['health', 'Run your own local service and record the health response.'],
+      ['missing', 'Request an unknown endpoint and record its HTTP status.'],
+      ['stopped', 'Stop the service and compare curl output with the HTTP failure.'],
+    ],
+    checks: 'Record the command, observed result and next diagnostic action for each case.',
+  },
+  'web': {
+    title: 'Build an accessible workshop page',
+    goal: 'Create a responsive schedule and a labelled registration form.',
+    milestones: [
+      ['markup', 'Use main, headings and semantic sections for the schedule.'],
+      ['layout', 'Build a card grid that fits at 320px and desktop widths.'],
+      ['forms', 'Add a keyboard-friendly form with labelled required fields.'],
+    ],
+    checks: 'Tab through the page at mobile width and submit with an empty field to check focus and validation.',
+  },
+  'javascript': {
+    title: 'Build a task summary module',
+    goal: 'Manage task records and derive open and completed totals.',
+    milestones: [
+      ['model', 'Represent tasks with a title and a completed flag.'],
+      ['summary', 'Write functions to list open titles and count completed tasks.'],
+      ['testing', 'Check empty, all-complete and mixed fixtures.'],
+    ],
+    checks: 'For one completed task and two open tasks, assert a completed count of one and an open count of two.',
+  },
+  'python': {
+    title: 'Build a study time report',
+    goal: 'Read study sessions from CSV and total minutes per topic.',
+    milestones: [
+      ['fixture', 'Create a UTF-8 CSV file with topic and minutes columns.'],
+      ['group', 'Read with DictReader and accumulate minutes by topic.'],
+      ['errors', 'Report missing columns and invalid minutes with useful messages.'],
+    ],
+    checks: 'Two Java rows of 15 and 30 minutes and one SQL row of 20 minutes should print Java 45 and SQL 20.',
+  },
 } as const

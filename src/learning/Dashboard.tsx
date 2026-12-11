@@ -52,7 +52,7 @@ export default function Dashboard() {
       <header className="site-header">
         <div className="container-shell header-inner">
           <Brand />
-          <a className="learning-back" href="#courses"><ArrowLeft size={16} aria-hidden="true" /> All courses</a>
+          <a className="learning-back" href="#/library"><ArrowLeft size={16} aria-hidden="true" /> All courses</a>
         </div>
       </header>
       <main className="container-shell learning-main">

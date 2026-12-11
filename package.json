@@ -17,7 +17,8 @@
     "start": "java -jar backend/target/codekarke-backend-0.1.0.jar",
     "test:server": "mvn -B -f backend/pom.xml test",
     "package:server": "mvn -B -f backend/pom.xml -Pstandalone clean package",
-    "test:server:browser": "playwright test --config playwright.server.config.ts"
+    "test:server:browser": "playwright test --config playwright.server.config.ts",
+    "test:smoke-load": "node scripts/smoke-load.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.89.0",
