@@ -33,3 +33,9 @@ Run `npx playwright install chromium` once, then run `npm test`. Playwright star
 3. Find the published URL in the deployment job. The expected project URL is [naman-coder.github.io/CodeKarke-AI/](https://naman-coder.github.io/CodeKarke-AI/).
 
 To verify the deployment path locally, run `npm run build` followed by `npm run test:pages`. For a manual preview, run `npm run preview` and open the printed URL under `/CodeKarke-AI/`. Regular development with `npm run dev` still uses `/`.
+
+## Run on a production host
+
+With Node.js 24 LTS, install dependencies using `npm ci`, build using `npm run build:server`, and start using `npm start`. This build serves the app at the root of the configured host. Set `HOST` and `PORT` to configure the listener. The defaults are `0.0.0.0` and `3000`. The server exposes `GET /healthz` for load balancer and container checks. Terminate HTTPS at your ingress or reverse proxy.
+
+Run `npm run test:server` after building to check the production listener, asset headers and cache behavior. Run `npm run test:server:browser` to run the full browser suite against the standalone server. GitHub Pages deployments continue to use the standard build.

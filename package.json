@@ -12,7 +12,11 @@
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "test": "playwright test",
-    "test:pages": "playwright test --config playwright.pages.config.ts"
+    "test:pages": "playwright test --config playwright.pages.config.ts",
+    "build:server": "npm run typecheck && vite build --base / --outDir dist-server",
+    "start": "node server/index.mjs",
+    "test:server": "node --test server/index.test.mjs",
+    "test:server:browser": "playwright test --config playwright.server.config.ts"
   },
   "dependencies": {
     "lucide-react": "^1.89.0",
