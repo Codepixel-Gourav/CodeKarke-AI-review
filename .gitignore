@@ -12,3 +12,5 @@ dist/
 dist-server/
 
 backend/target/
+
+.attach_pid*

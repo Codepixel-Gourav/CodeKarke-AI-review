@@ -1,0 +1,21 @@
+.learning-main { padding-block: 2.75rem 3.5rem; }
+.learning-main h1 { font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.15; font-weight: 700; letter-spacing: -.04em; }
+.learning-intro, .learning-storage { color: var(--muted); margin-top: .5rem; }
+.learning-back { display: inline-flex; align-items: center; gap: .4rem; color: var(--primary); font-weight: 650; }
+.learning-back:hover, .learning-track h2 a:hover { text-decoration: underline; }
+.learning-totals, .learning-grid { display: grid; gap: 1rem; margin-block: 1.5rem; }
+.learning-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.learning-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.learning-totals div, .learning-track { min-width: 0; padding: 1.1rem; border: 1px solid var(--border); border-radius: .75rem; background: white; }
+.learning-totals dt { display: flex; align-items: center; gap: .4rem; color: var(--muted); }
+.learning-totals dt svg { flex: none; }
+.learning-totals dd { font-weight: 700; font-size: 1.6rem; margin-top: .3rem; }
+.learning-track { display: flex; flex-direction: column; gap: .6rem; }
+.learning-track h2 { font-size: 1.2rem; font-weight: 700; }
+.learning-track p { color: var(--muted); font-size: .925rem; }
+.learning-track progress { width: 100%; accent-color: var(--primary); }
+.learning-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: .6rem; padding-top: .45rem; }
+.learning-actions a { justify-content: flex-start; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .learning-totals, .learning-grid { grid-template-columns: minmax(0, 1fr); }
+}

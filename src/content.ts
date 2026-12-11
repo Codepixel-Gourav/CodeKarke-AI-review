@@ -7,6 +7,7 @@ export const navigation = [
   { label: 'Courses', href: '#courses' },
   { label: 'Practice', href: '#practice' },
   { label: 'AI Tutor', href: tutorRoute },
+  { label: 'My learning', href: '#/learning' },
   { label: 'About', href: '#about' },
 ]
 

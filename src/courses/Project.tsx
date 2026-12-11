@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { CourseDefinition } from './catalog'
+import { projectStorageKey, readProjectProgress } from './project-progress'
 import { projects } from './projects'
 
 export function Project({ course, completedLessons }: {
@@ -7,17 +8,7 @@ export function Project({ course, completedLessons }: {
   completedLessons: number
 }) {
   const project = projects[course.id]
-  const storageKey = `codekarke.${course.id}.project.v1`
-  const [checked, setChecked] = useState<string[]>(() => {
-    try {
-      const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
-      return Array.isArray(saved)
-        ? project.milestones.map(([id]) => id).filter((id) => saved.includes(id))
-        : []
-    } catch {
-      return []
-    }
-  })
+  const [checked, setChecked] = useState(() => readProjectProgress(course.id))
   const [storageError, setStorageError] = useState(false)
   const count = project.milestones.length
   const courseComplete = completedLessons === course.lessons.length && checked.length === count
@@ -26,7 +17,7 @@ export function Project({ course, completedLessons }: {
     const next = checked.includes(id) ? checked.filter((item) => item !== id) : [...checked, id]
     setChecked(next)
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next))
+      localStorage.setItem(projectStorageKey(course.id), JSON.stringify(next))
       setStorageError(false)
     } catch {
       setStorageError(true)

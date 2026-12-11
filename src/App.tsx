@@ -191,6 +191,7 @@ function PracticeCard({ exercise }: { exercise: (typeof exercises)[number] }) {
 
 const Course = lazy(() => import('./java/Course'))
 const Tutor = lazy(() => import('./tutor/Tutor'))
+const Dashboard = lazy(() => import('./learning/Dashboard'))
 
 export function App() {
   const [hash, setHash] = useState(() => window.location.hash)
@@ -211,6 +212,10 @@ export function App() {
 
   if (hash === tutorRoute || hash.startsWith(`${tutorRoute}?`)) {
     return <Suspense fallback={<p className="container-shell">Loading AI Tutor…</p>}><Tutor key={hash} hash={hash} /></Suspense>
+  }
+
+  if (hash === '#/learning') {
+    return <Suspense fallback={<p className="container-shell">Loading your progress…</p>}><Dashboard /></Suspense>
   }
 
   return course
