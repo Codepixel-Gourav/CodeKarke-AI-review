@@ -5,6 +5,7 @@ import { progressPercentage, readCourseProgress } from './java/progress'
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowRight, Check, Code2, Menu, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { tutorRoute } from './tutor/routes'
 import { Brand, brandName } from './Brand'
 import { courses, exercises, heroExercise, navigation } from './content'
 
@@ -189,6 +190,7 @@ function PracticeCard({ exercise }: { exercise: (typeof exercises)[number] }) {
 }
 
 const Course = lazy(() => import('./java/Course'))
+const Tutor = lazy(() => import('./tutor/Tutor'))
 
 export function App() {
   const [hash, setHash] = useState(() => window.location.hash)
@@ -206,6 +208,10 @@ export function App() {
       document.getElementById(hash.slice(1))?.scrollIntoView()
     }
   }, [isCourse, hash])
+
+  if (hash === tutorRoute || hash.startsWith(`${tutorRoute}?`)) {
+    return <Suspense fallback={<p className="container-shell">Loading AI Tutor…</p>}><Tutor key={hash} hash={hash} /></Suspense>
+  }
 
   return course
     ? <Suspense fallback={<p className="container-shell">Loading {course.title}…</p>}>

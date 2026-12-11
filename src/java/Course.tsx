@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Menu } from 'lucide-react'
 import { Brand } from '../Brand'
 import { Project } from '../courses/Project'
+import { tutorHref } from '../tutor/routes'
 import { projects } from '../courses/projects'
 import type { CourseDefinition } from '../courses/catalog'
 import { GuidedTopic, Lesson } from './Lesson'
@@ -117,6 +118,7 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
               <div className="course-title">
                 <p>Topic {chapterNumber(index)}</p>
                 <h1>{topic.title}</h1>
+                <a className="course-button outline" href={tutorHref(course.id, topic.id)}>Learn with AI Tutor</a>
               </div>
               {progressPanel}
               <div className="lesson-content">

@@ -4,6 +4,7 @@ import { readdir, stat } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { extname, join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
+import { createTutorHandler } from './tutor.mjs'
 
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',
@@ -30,8 +31,9 @@ async function loadAssets(dist) {
   return assets
 }
 
-export async function createProductionServer(dist = fileURLToPath(new URL('../dist-server', import.meta.url))) {
+export async function createProductionServer(dist = fileURLToPath(new URL('../dist-server', import.meta.url)), tutorOptions) {
   const assets = await loadAssets(dist)
+  const tutor = createTutorHandler(tutorOptions)
   return createServer(async (request, response) => {
     response.setHeader('X-Content-Type-Options', 'nosniff')
     response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
@@ -44,17 +46,18 @@ export async function createProductionServer(dist = fileURLToPath(new URL('../di
       response.end(request.method === 'HEAD' ? undefined : body)
     }
 
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      response.setHeader('Allow', 'GET, HEAD')
-      return send(405, 'Method not allowed')
-    }
-
     let pathname
     try {
       pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
     } catch {
       return send(400, 'Invalid URL')
     }
+    if (pathname === '/api/tutor') return tutor(request, response)
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      response.setHeader('Allow', 'GET, HEAD')
+      return send(405, 'Method not allowed')
+    }
+
     if (pathname === '/healthz') return send(200, '{"status":"ok"}', 'application/json')
     const asset = assets.get(pathname === '/' ? '/index.html' : pathname)
     if (!asset) return send(404, 'Not found')

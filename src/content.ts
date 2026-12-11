@@ -1,10 +1,12 @@
 import { Bug, Coffee, Database, Leaf, ListChecks, Sparkles, Terminal } from 'lucide-react'
+import { tutorRoute } from './tutor/routes'
 import { catalog } from './courses/catalog'
 
 export const navigation = [
   { label: 'Home', href: '#home' },
   { label: 'Courses', href: '#courses' },
   { label: 'Practice', href: '#practice' },
+  { label: 'AI Tutor', href: tutorRoute },
   { label: 'About', href: '#about' },
 ]
 

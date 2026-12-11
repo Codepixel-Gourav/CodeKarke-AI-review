@@ -1,0 +1,25 @@
+.tutor-main { padding-block: 2.75rem 3.5rem; }
+.tutor-main h1 { font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.15; font-weight: 700; letter-spacing: -.04em; }
+.tutor-main > p { margin-top: .5rem; color: var(--muted); }
+.tutor-layout { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1rem; margin-top: 1.5rem; }
+.tutor-panel { min-width: 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--border); border-radius: .75rem; background: white; }
+.tutor-context { align-self: start; }
+.tutor-panel label { display: block; margin-bottom: .4rem; font-weight: 650; }
+.tutor-context select, .tutor-panel textarea { display: block; width: 100%; padding: .6rem; border: 1px solid var(--border); border-radius: .4rem; background: var(--background); }
+.tutor-context .tutor-back { margin-top: .9rem; }
+.tutor-back { display: inline-flex; align-items: center; gap: .35rem; color: var(--primary); font-weight: 650; }
+.tutor-back:hover { text-decoration: underline; }
+.tutor-session-heading, .tutor-starters { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-bottom: 1rem; }
+.tutor-session-heading { justify-content: space-between; }
+.tutor-session-heading h2 { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
+.tutor-thread { display: grid; gap: .75rem; max-height: 30rem; overflow-y: auto; }
+.tutor-thread li { padding: .8rem; border-radius: .55rem; background: var(--tint); }
+.tutor-thread li[data-role="user"] { background: var(--background); }
+.tutor-thread p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tutor-thread pre { margin-block: .5rem; overflow: auto; padding: .7rem; border-radius: .4rem; background: var(--editor); color: white; }
+.tutor-panel form, .tutor-panel [role="status"], .tutor-error { margin-top: .8rem; }
+.tutor-panel textarea { resize: vertical; }
+.tutor-panel form p { margin-block: .45rem .7rem; font-size: .85rem; color: var(--muted); }
+.tutor-error { color: #8e2415; }
+.tutor-panel button:disabled { opacity: .55; }
+@media (max-width: 720px) { .tutor-layout { grid-template-columns: minmax(0, 1fr); } }

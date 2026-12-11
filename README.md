@@ -39,3 +39,9 @@ To verify the deployment path locally, run `npm run build` followed by `npm run 
 With Node.js 24 LTS, install dependencies using `npm ci`, build using `npm run build:server`, and start using `npm start`. This build serves the app at the root of the configured host. Set `HOST` and `PORT` to configure the listener. The defaults are `0.0.0.0` and `3000`. The server exposes `GET /healthz` for load balancer and container checks. Terminate HTTPS at your ingress or reverse proxy.
 
 Run `npm run test:server` after building to check the production listener, asset headers and cache behavior. Run `npm run test:server:browser` to run the full browser suite against the standalone server. GitHub Pages deployments continue to use the standard build.
+
+## Enable the live AI Tutor
+
+Set `OPENAI_API_KEY` as a server environment secret, then run `npm run build:server` and `npm start`. `OPENAI_MODEL` optionally overrides `gpt-4.1-mini`. Never put the key in a `VITE_*` variable. The tutor uses the OpenAI Responses API on submit with the selected topic and up to nine recent messages. Requests set `store: false`, and the application keeps conversation history in the current page only. A reverse proxy should preserve the public `Host` header. For an unrestricted public launch, enforce an authenticated or cost-controlled access policy at ingress. The service also applies per-process request and concurrency limits.
+
+The static GitHub Pages build continues to support courses, practice and projects. Run the standalone server for live tutoring. Server and browser tests mock the provider, so their checks do not require an API key or spend API credit.
