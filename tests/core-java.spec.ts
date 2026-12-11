@@ -10,7 +10,7 @@ test('opens the course, copies a Java example, and navigates between topics', as
   await expect(page.getByRole('heading', { name: 'Core Java', exact: true })).toBeVisible()
 
   const chapters = page.getByRole('navigation', { name: 'Course chapters' })
-  await expect(chapters.getByRole('link')).toHaveCount(18)
+  await expect(chapters.locator('.chapter-list a')).toHaveCount(18)
   await page.getByRole('link', { name: 'Continue Learning' }).click()
   await expect(page).toHaveURL(firstLesson)
   await expect(page.getByRole('heading', { name: 'Introduction to Java', exact: true })).toBeVisible()
@@ -27,7 +27,7 @@ test('opens the course, copies a Java example, and navigates between topics', as
   await page.getByRole('link', { name: 'Next Topic' }).click()
   await expect(page.getByRole('heading', { name: 'Conditional Statements' })).toBeVisible()
   await chapters.getByRole('link', { name: 'JDBC', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Next Topic' })).toBeDisabled()
+  await expect(page.getByRole('link', { name: 'Open course project', exact: true })).toHaveAttribute('href', '#/core-java/project')
   await page.getByRole('link', { name: 'All courses' }).click()
   await expect(page).toHaveURL('./#courses')
   await expect(page.getByRole('link', { name: 'Continue Learning' })).toBeInViewport()

@@ -100,3 +100,9 @@
   .chapters:not(.is-open), .chapters h2 { display: none; }
   .chapters.is-open { max-height: 54dvh; overflow: auto; scrollbar-width: thin; scrollbar-color: #91aaa4 var(--background); }
 }
+
+.project-sidebar-link { display: block; margin-top: .5rem; padding: .5rem .4rem; border-radius: .4rem; font-weight: 650; }
+.project-sidebar-link[aria-current="page"], .project-sidebar-link:hover { background: var(--tint); color: var(--primary); }
+.project-checklist { display: grid; gap: .5rem; margin-top: .75rem; }
+.project-checklist .choice { align-items: start; overflow-wrap: anywhere; }
+.project-checklist input { margin-top: .3rem; }

@@ -11,7 +11,7 @@ CodeKarke AI helps college students, freshers, and job seekers build coding skil
 - **Spring Boot** walks through creating, validating and testing a Java task API.
 - **AI-Assisted Development** covers prompting, reviewing suggestions, writing checks and delivering a small change.
 
-Every course includes examples, assignments and quizzes. Completion, the last visited lesson and quiz scores are saved per course in the current browser. Run Java and Spring Boot examples locally with the tools described in the lessons. The AI course uses guided examples and does not need an API key.
+Every course includes examples, quizzes and a capstone project with a saved milestone checklist and verification steps. Completion, the last visited lesson and quiz scores are saved per course in the current browser. Run Java and Spring Boot examples locally with the tools described in the lessons. The AI course uses guided examples and does not need an API key.
 
 ## Run locally
 

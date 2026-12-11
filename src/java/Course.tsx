@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Menu } from 'lucide-react'
 import { Brand } from '../Brand'
+import { Project } from '../courses/Project'
+import { projects } from '../courses/projects'
 import type { CourseDefinition } from '../courses/catalog'
 import { GuidedTopic, Lesson } from './Lesson'
 import { progressPercentage, useCourseProgress } from './progress'
@@ -30,6 +32,9 @@ function Roadmap({ course, active, completed, onNavigate }: { course: CourseDefi
 export default function Course({ course, topicId }: { course: CourseDefinition; topicId: string }) {
   const topics = course.lessons
   const overview = courseHref(course.id)
+  const projectHref = topicHref(course.id, 'project')
+  const isProject = topicId === 'project'
+  const project = projects[course.id]
   const index = topics.findIndex((topic) => topic.id === topicId)
   const topic = topics[index]
   const previous = topics[index - 1]
@@ -75,7 +80,7 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
 
   return (
     <div className="java-course">
-      <a className="skip-link" href={topic ? topicHref(course.id, topic.id) : overview} onClick={(event) => {
+      <a className="skip-link" href={topic ? topicHref(course.id, topic.id) : isProject ? projectHref : overview} onClick={(event) => {
         event.preventDefault()
         main.current?.focus()
       }}>Skip to lesson content</a>
@@ -96,6 +101,8 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
           <nav id="java-chapters" className={menuOpen ? 'chapters is-open' : 'chapters'} aria-label="Course chapters">
             <h2>Chapters</h2>
             <Roadmap course={course} active={topic?.id} completed={progress.completed} onNavigate={() => setMenuOpen(false)} />
+            <a className="project-sidebar-link" href={projectHref} aria-current={isProject ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}>Course project</a>
           </nav>
         </aside>
 
@@ -127,9 +134,19 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
                     : <button type="button" className="course-button outline" disabled>Previous Topic</button>}
                   {next
                     ? <a className="course-button outline" href={topicHref(course.id, next.id)}><span>Next Topic<small>{next.title}</small></span><ArrowRight size={16} aria-hidden="true" /></a>
-                    : <button type="button" className="course-button outline" disabled>Next Topic</button>}
+                    : <a className="course-button outline" href={projectHref}>Open course project <ArrowRight size={16} aria-hidden="true" /></a>}
                 </nav>
               </div>
+            </>
+          ) : isProject ? (
+            <>
+              <div className="course-title">
+                <p>Course project</p>
+                <h1>{project.title}</h1>
+                <p>{project.goal}</p>
+              </div>
+              {progressPanel}
+              <Project course={course} completedLessons={progress.completed.length} />
             </>
           ) : (
             <>
@@ -137,11 +154,16 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
                 <h1>{course.title}</h1>
                 {topicId && <p role="status">Lesson not found. Choose a lesson from Chapters.</p>}
                 <p>{course.description}</p>
-                <a className="course-button" href={topicHref(course.id, progress.last ?? topics[0].id)}>
-                  Continue Learning <ArrowRight size={17} aria-hidden="true" />
+                <a className="course-button" href={remaining === 0 ? projectHref : topicHref(course.id, progress.last ?? topics[0].id)}>
+                  {remaining === 0 ? "Go to course project" : "Continue Learning"} <ArrowRight size={17} aria-hidden="true" />
                 </a>
               </div>
               {progressPanel}
+              <section className="lesson-section">
+                <h2>Course project</h2>
+                <p>{project.goal}</p>
+                <a className="course-button outline" href={projectHref}>Open course project <ArrowRight size={16} aria-hidden="true" /></a>
+              </section>
               <section className="lesson-section">
                 <h2>Completed lessons</h2>
                 {progress.completed.length ? <ul>{topics.filter(({ id }) => progress.completed.includes(id)).map(({ id, title }) => (
@@ -150,9 +172,9 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
               </section>
             </>
           )}
-          <div className="course-reset">
+          {!isProject && <div className="course-reset">
             <button type="button" onClick={resetProgress}>Reset progress</button>
-          </div>
+          </div>}
         </main>
       </div>
     </div>

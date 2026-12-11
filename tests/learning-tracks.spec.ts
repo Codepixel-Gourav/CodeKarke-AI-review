@@ -35,3 +35,35 @@ test('opens all tracks and keeps completion and quiz scores scoped to their cour
   await expect(sql.getByRole('progressbar')).toHaveAttribute('value', '1')
   await expect(page.getByRole('progressbar', { name: 'Core Java progress' })).toHaveAttribute('value', '0')
 })
+
+test('opens each course project and tracks milestones independently of lesson progress', async ({ page }) => {
+  await page.addInitScript(() => {
+    const key = 'codekarke.sql.progress.v1'
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+      completed: ['select', 'joins', 'aggregates', 'transactions'], last: 'transactions', scores: {},
+    }))
+  })
+  await page.goto('./#/sql')
+  await page.getByRole('link', { name: 'Go to course project' }).click()
+  await expect(page).toHaveURL('./#/sql/project')
+  await expect(page.getByRole('heading', { name: 'Build a support-ticket report' })).toBeVisible()
+  const status = page.getByRole('status')
+  await expect(status).toHaveText('0 of 4 milestones completed.')
+  for (const milestone of await page.getByRole('checkbox').all()) await milestone.check()
+  await expect(status).toHaveText('Course and project complete.')
+  await page.reload()
+  await expect(status).toHaveText('Course and project complete.')
+  await page.getByRole('checkbox').first().uncheck()
+  await expect(status).toHaveText('3 of 4 milestones completed.')
+
+  for (const [id, name] of [
+    ['core-java', 'Build a command-line expense tracker'],
+    ['spring-boot', 'Build and test a task API'],
+    ['ai-assisted-development', 'Deliver a reviewed AI-assisted change'],
+  ]) {
+    await page.goto(`./#/${id}/project`)
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+    await expect(page.getByRole('status')).toHaveText('0 of 4 milestones completed.')
+    await expect(page.getByRole('heading', { name: 'Verify your work' })).toBeVisible()
+  }
+})
