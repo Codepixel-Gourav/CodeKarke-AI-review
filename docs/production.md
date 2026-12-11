@@ -1,6 +1,10 @@
 # Production readiness
 
-CodeKarke AI serves its built course library from Spring Boot. GitHub Pages can also serve the static learning experience. The live tutor requires the Spring Boot API and an OpenAI key stored in the host's secret manager.
+CodeKarke AI serves its built course library from Spring Boot. GitHub Pages can also serve the static learning experience. Live tutor development requires the Spring Boot API and an OpenAI key in the server environment. The tutor API accepts loopback requests only. For shared environments, run with `SPRING_PROFILES_ACTIVE=production` to disable tutor access even when a key is present. Public courses remain available. Do not proxy public requests to the tutor with a loopback Host header in a local development profile.
+
+## Review checks
+
+Pushes to the `review` branch run frontend builds, Java packaging and browser tests in GitHub Actions. Pages deployment remains scoped to `main`.
 
 ## Content release
 

@@ -11,7 +11,9 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.mock.web.MockHttpServletRequest;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -84,6 +86,33 @@ class TutorControllerTest {
     }
 
     @Test
+    void disabledTutorRejectsEvenLoopbackWithConfiguredProvider() throws Exception {
+        tutor.available = true;
+        var disabled = new TutorController(new ObjectMapper(), tutor, false);
+        var request = new MockHttpServletRequest();
+        assertEquals(Boolean.FALSE, disabled.availability(request).getBody().get("available"));
+        assertEquals(403, disabled.teach(request).getStatusCode().value());
+        assertEquals(0, tutor.calls);
+    }
+
+    @Test
+    void blocksPublicTutorWithoutCallingProvider() throws Exception {
+        tutor.available = true;
+        mvc.perform(get("/api/tutor").with(request -> {
+                    request.setRemoteAddr("192.0.2.42");
+                    return request;
+                }))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.available").value(false));
+        mvc.perform(post("/api/tutor").with(request -> {
+                    request.setServerName("learn.example");
+                    return request;
+                }).contentType(MediaType.APPLICATION_JSON).content(QUESTION))
+                .andExpect(status().isForbidden());
+        assertEquals(0, tutor.calls);
+    }
+
+    @Test
     void rejectsCrossOriginAndInvalidRequests() throws Exception {
         mvc.perform(post("/api/tutor").header(HttpHeaders.ORIGIN, "https://elsewhere.example")
                         .contentType(MediaType.APPLICATION_JSON).content(QUESTION))
@@ -96,6 +125,6 @@ class TutorControllerTest {
                 .andExpect(status().isBadRequest());
         mvc.perform(post("/api/tutor").contentType(MediaType.APPLICATION_JSON).content("x".repeat(192_001)))
                 .andExpect(status().is(413));
-        org.junit.jupiter.api.Assertions.assertEquals(0, tutor.calls);
+        assertEquals(0, tutor.calls);
     }
 }

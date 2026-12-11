@@ -2,9 +2,11 @@ package com.codekarke.learning;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Semaphore;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -18,15 +20,19 @@ import tools.jackson.databind.ObjectMapper;
 @RestController
 class TutorController {
     private static final int MAX_BODY_BYTES = 192_000;
+    private static final Set<String> LOOPBACK = Set.of("localhost", "127.0.0.1", "::1", "[::1]", "0:0:0:0:0:0:0:1");
     private final ObjectMapper json;
     private final OpenAiTutorClient tutor;
+    private final boolean localTutorEnabled;
     private final Semaphore activeRequests = new Semaphore(4);
     private long windowStart;
     private int requestCount;
 
-    TutorController(ObjectMapper json, OpenAiTutorClient tutor) {
+    TutorController(ObjectMapper json, OpenAiTutorClient tutor,
+                    @Value("${codekarke.tutor.local-enabled:true}") boolean localTutorEnabled) {
         this.json = json;
         this.tutor = tutor;
+        this.localTutorEnabled = localTutorEnabled;
     }
 
     @GetMapping("/healthz")
@@ -35,9 +41,9 @@ class TutorController {
     }
 
     @GetMapping("/api/tutor")
-    ResponseEntity<Map<String, Boolean>> availability() {
+    ResponseEntity<Map<String, Boolean>> availability(HttpServletRequest request) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(Map.of("available", tutor.isAvailable()));
+                .body(Map.of("available", tutorPermitted(request) && tutor.isAvailable()));
     }
 
     @PostMapping(path = "/api/tutor", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -46,6 +52,9 @@ class TutorController {
         var host = request.getHeader(HttpHeaders.HOST);
         if (origin != null && !origin.equals("https://" + host) && !origin.equals("http://" + host)) {
             return error(403, "Origin not allowed.");
+        }
+        if (!tutorPermitted(request)) {
+            return error(403, "Live tutoring requires a local session. Public tutoring is disabled on this host.");
         }
         if (!tutor.isAvailable()) {
             return error(503, "The AI tutor is offline. Ask the site operator to configure the AI provider.");
@@ -75,6 +84,11 @@ class TutorController {
         } finally {
             activeRequests.release();
         }
+    }
+
+    private boolean tutorPermitted(HttpServletRequest request) {
+        return localTutorEnabled && LOOPBACK.contains(request.getRemoteAddr())
+                && LOOPBACK.contains(request.getServerName());
     }
 
     private synchronized boolean takeRequest() {
