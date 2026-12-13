@@ -32,3 +32,19 @@ The current release mechanism is Git and CI. The catalog is maintained in source
 ## Local smoke-load check
 
 With a complete Spring Boot build running locally, run `npm run test:smoke-load`. The check makes 500 requests with up to 25 in flight, spread across the homepage, health check and tutor availability endpoint. It checks response status and shape and prints per-endpoint p95 latency. It makes only GET requests and does not spend AI credits. Use `SMOKE_BASE_URL` to select another loopback port. This check establishes a local baseline. Run a separate test with the deployed ingress, authentication and real traffic profile for capacity planning.
+
+## Container deployment
+
+Build the frontend and standalone JAR before building the image. Use Node 24, Maven 3.9 and JDK 17 or newer.
+
+```sh
+npm ci
+npm run build:server
+npm run package:server
+docker compose up -d --build
+docker compose ps
+```
+
+The production profile listens on host loopback port 8080 by default. Put an HTTPS reverse proxy on the same machine, preserve the external Host header and limit request bodies and rates at ingress. Use `APP_PORT` to change the host port. For a local HTTP check only, start with `SECURE_COOKIES=false docker compose up -d --build`. The default secure cookies require HTTPS. Never expose the HTTP test configuration publicly.
+
+Set server variables in the deployment environment. Restart with `docker compose up -d` after changing administrator or provider settings. Use `docker compose logs --tail=100 app` for startup diagnostics and `npm run test:smoke-load` for the local check. The non-root container keeps H2 in the named learning volume. Back up that volume with the app stopped and test a restore before upgrades. Do not share the H2 volume between replicas. For multiple instances configure PostgreSQL and session affinity. Rebuild and restart from the previous tested revision for application rollback, checking schema compatibility first.

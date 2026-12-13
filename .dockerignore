@@ -1,0 +1,4 @@
+**
+!backend/
+!backend/target/
+!backend/target/codekarke-backend-0.1.0.jar

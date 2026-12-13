@@ -27,7 +27,7 @@ class CommunityController {
 
     record Note(UUID id, String title, String body) {}
     record Member(UUID id, String username, boolean tutor) {}
-    record Action(UUID id, String title, String body, boolean enabled) {}
+    record Action(UUID id, String title, String body, Boolean enabled) {}
     record Rank(String username, int lessons) {}
 
     private List<Rank> ranking() {
@@ -57,8 +57,8 @@ class CommunityController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         switch (action) {
             case "view" -> {}
-            case "rank" -> db.update("update learners set ranked=? where id=?", input.enabled(), student);
-            case "tutor" -> db.update("update learners set tutor_allowed=? where id=?", input.enabled(), input.id());
+            case "rank" -> db.update("update learners set ranked=? where id=?", Boolean.TRUE.equals(input.enabled()), student);
+            case "tutor" -> db.update("update learners set tutor_allowed=? where id=?", Boolean.TRUE.equals(input.enabled()), input.id());
             case "remove" -> db.update("delete from study_notes where id=?", input.id());
             case "publish" -> {
                 if (input.title()==null || input.body()==null || input.title().isBlank() || input.body().isBlank()

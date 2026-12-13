@@ -10,6 +10,7 @@ test('student profile and progress survive a new browser session', async ({ page
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Create account', exact: true }).click()
   await expect(page.getByText('@' + username)).toBeVisible()
+  await expect(page.getByText("Leaderboard · Top 10")).toBeVisible()
   await page.getByText('Edit student profile').click()
   await page.getByLabel('Display name').fill('Asha')
   await page.getByLabel('Learning goal').fill('Build a Java API')
