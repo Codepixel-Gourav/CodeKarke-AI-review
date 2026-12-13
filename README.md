@@ -102,3 +102,13 @@ Try a three-question mock interview or paste up to 1,200 characters from a resum
 For a completed original course, choose **View certificate → Create public link** after progress finishes saving. The server checks the stored lesson IDs and project milestones. The link shows the saved display name, course and issue date to anyone with the URL. Revoke it from the same dialog. Progress is self-reported. This is not a proctored qualification.
 
 See [identity providers and PostgreSQL backups](docs/production.md#optional-identity-providers) for setup and acceptance checks.
+
+## Learning coach and instructor tools
+
+Open **My learning → Learning coach**. The roadmap groups lessons into estimated 15-minute steps and places missed quiz topics first. AI plans, quizzes and code reviews are optional and use the configured tutor. Review generated answers for mistakes. The language toggle changes key coach controls and AI requests between Hindi and English. Existing lessons retain their original language.
+
+The practice judge evaluates three JavaScript array tasks in a memory-limited QuickJS browser worker. The server issues 15 cases per submission and keeps the expected answers private. Inputs and submitted outputs are visible to the browser. Use these results for practice only. First solves earn 25 XP, correct daily predictions earn 10 XP, and participation earns streaks and badges. Dates use UTC.
+
+In **My learning → Admin panel**, assign trusted instructors and manage 14-day trials. The trial includes today and the next 13 UTC dates. Setting it again resets the end date. No card or recurring payment is involved. In **Classes, jobs and internships**, instructors publish HTTPS video links, scheduled meeting links and external application pages. They can edit their own listings and see bookmark counts. Students can search, filter and save listings. The server hides premium links from ineligible learners. Restrict access independently at the video or meeting provider, since learners can copy links. Keep descriptions free of private links and credentials.
+
+For home-screen use on a phone, serve the app over HTTPS, then use **Add to Home Screen** in Android Chrome or iOS Safari. The manifest opens My learning in standalone mode. This requires a connection. Native store packages are not included.

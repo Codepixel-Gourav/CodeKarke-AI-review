@@ -6,3 +6,4 @@ for (const file of ['dist/worker-java.js','dist/teavm','LICENSE','THIRD-PARTY-NO
   cpSync(java + '/' + file, target + '/' + file.replace('dist/', ''), { recursive: true })
 }
 cpSync('node_modules/@antonz/python-wasi/LICENSE', '.runtime-assets/python-LICENSE.txt')
+cpSync('mobile', '.runtime-assets', { recursive: true })

@@ -87,4 +87,37 @@ class CommunityTest {
         assertEquals("other@example.org",db.queryForObject("select verified_email from learners where id=?",String.class,id));
         assertThrows(ResponseStatusException.class,()->identity.email("verify",id,code,session,request));
     }
+
+    @Autowired HubController hub;
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void onlyInstructorsPublishAndPremiumLinksExpire() {
+        var teacher=UUID.randomUUID();
+        var reader=UUID.randomUUID();
+        var instructor=student(teacher,"teacher").getSession();
+        var session=student(reader,"reader").getSession();
+        var admin=new UUID(0,1);
+        var adminSession=new org.springframework.mock.web.MockHttpSession();
+        adminSession.setAttribute("learner",admin);
+        adminSession.setAttribute("version",0);
+        if (db.queryForObject("select count(*) from learners where id=?",Integer.class,admin)==0)
+            student(admin,"manager");
+        var entry=new HubController.Entry(null,"Lecture","Joins","SQL course","https://example.org/lesson",null,true);
+        assertThrows(ResponseStatusException.class,()->hub.hub(teacher,instructor,"publish",entry));
+        community.community("instructor",admin,adminSession,new CommunityController.Action(teacher,null,null,true));
+        hub.hub(teacher,instructor,"publish",entry);
+        var view=(java.util.Map<?,?>)hub.hub(reader,session,"view",entry);
+        var item=(HubController.Listing)((java.util.List<?>)view.get("items")).get(0);
+        assertNull(item.entry().link());
+        var ref=new HubController.Entry(item.entry().id(),null,null,null,null,null,false);
+        hub.hub(reader,session,"save",ref);
+        assertThrows(ResponseStatusException.class,()->hub.hub(reader,session,"remove",ref));
+        community.community("trial",admin,adminSession,new CommunityController.Action(reader,null,null,true));
+        assertTrue(hub.hub(reader,session,"view",entry).toString().contains(entry.link()));
+        db.update("update learners set premium_until=? where id=?",java.time.LocalDate.of(2020,1,1),reader);
+        assertFalse(hub.hub(reader,session,"view",entry).toString().contains(entry.link()));
+        hub.hub(teacher,instructor,"remove",ref);
+        assertEquals(0,db.queryForObject("select count(*) from saved_listings where learner=?",Integer.class,reader));
+    }
 }

@@ -52,3 +52,17 @@ create table if not exists solved_tasks (
  learner uuid references learners(id), task varchar(32), solved_on date not null,
  primary key(learner,task)
 );
+alter table learners add column if not exists instructor boolean not null default false;
+alter table learners add column if not exists premium_until date;
+create table if not exists listings (
+ id uuid primary key, author uuid not null references learners(id),
+ category varchar(24) not null, title varchar(120) not null,
+ summary varchar(1500) not null, link varchar(1024) not null,
+ event_time bigint, premium boolean not null,
+ created timestamp not null default current_timestamp
+);
+create table if not exists saved_listings (
+ learner uuid references learners(id) on delete cascade,
+ listing uuid references listings(id) on delete cascade,
+ primary key(learner,listing)
+);

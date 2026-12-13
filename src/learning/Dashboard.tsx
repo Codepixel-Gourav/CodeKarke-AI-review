@@ -64,6 +64,7 @@ export default function Dashboard() {
         <a className="learning-back" href="#/lab">Open code playground</a>
         <Account />
         <p><a className="learning-back" href="#/coach">Learning coach · Roadmap, coding judge and XP</a></p>
+        <p><a className="learning-back" href="#/hub">Classes, jobs and internships</a></p>
         <a className="hero-button primary-button" href="#/practice">Daily challenge · Discussion · Career tools</a>
         <dl className="learning-totals">
           <div><dt><BookOpen size={18} aria-hidden="true" /> Lessons completed</dt><dd>{completed} of {available}</dd></div>

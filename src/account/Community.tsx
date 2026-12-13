@@ -7,7 +7,7 @@ type CommunityData = {
   leaders: { username: string, lessons: number }[]
   notes: Note[]
   total?: number
-  members?: { id: string, username: string, tutor: boolean }[]
+  members?: { id: string, username: string, tutor: boolean, instructor:boolean, until:string|null }[]
 }
 
 export function Community({ id }: { id: string }) {
@@ -79,6 +79,9 @@ export function Community({ id }: { id: string }) {
           @{m.username} <button disabled={busy} onClick={() => run('tutor', { id: m.id, enabled: !m.tutor })}>
             {m.tutor ? 'Revoke tutor access' : 'Allow tutor access'}
           </button>
+          <button disabled={busy} onClick={() => run("instructor",{id:m.id,enabled:!m.instructor})}>{m.instructor?"Remove instructor":"Make instructor"}</button>
+          <button disabled={busy} onClick={() => run("trial",{id:m.id,enabled:true})}>Set 14-day trial</button>
+          {m.until && <button disabled={busy} onClick={() => run("trial",{id:m.id,enabled:false})}>Clear trial · {m.until}</button>}
         </div>)}
       </details>}
     </>}
