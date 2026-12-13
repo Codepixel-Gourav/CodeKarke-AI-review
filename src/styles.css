@@ -136,3 +136,6 @@ progress::-moz-progress-bar { border-radius: 1rem; background-color: var(--secon
 @media (max-width: 420px) {
   .hero-actions { flex-direction: column; }
 }
+
+.lesson-section summary { cursor: pointer; color: var(--primary); padding-block: .5rem; font-weight: 650; }
+.lesson-section details p { overflow-wrap: anywhere; }

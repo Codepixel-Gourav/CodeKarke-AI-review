@@ -67,3 +67,12 @@ test('opens each course project and tracks milestones independently of lesson pr
     await expect(page.getByRole('heading', { name: 'Verify your work' })).toBeVisible()
   }
 })
+
+test('opens a project extension without changing course completion', async ({ page }) => {
+  await page.goto('./#/sql/project')
+  await page.getByText('Show a hint', { exact: true }).click()
+  await expect(page.getByText('WITH ranked AS', { exact: false })).toBeVisible()
+  await page.getByText('Check your result', { exact: true }).click()
+  await expect(page.getByText('Expect A → 2', { exact: false })).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('0 of 4 milestones completed.')
+})

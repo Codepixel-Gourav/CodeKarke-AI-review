@@ -1,3 +1,4 @@
+import { Challenge } from './Challenge'
 import { progressStorage } from '../account/storage'
 import { useState } from 'react'
 import type { CourseDefinition } from './catalog'
@@ -45,6 +46,7 @@ export function Project({ course, completedLessons }: {
         <h2>Verify your work</h2>
         <p>{project.checks}</p>
       </section>
+      <Challenge course={course} />
     </>
   )
 }
