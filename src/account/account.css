@@ -1,0 +1,8 @@
+.account { margin: 1rem 0; padding: 1rem; background: white; color: #16233c; border: 1px solid #d8e1ef; border-radius: 16px; overflow-wrap: anywhere; }
+.account form { display: flex; align-items: end; flex-wrap: wrap; gap: .8rem; }
+.account label { flex: 1 1 12rem; min-width: 0; font-weight: 600; }
+.account input { display: block; width: 100%; padding: .65rem; border: 1px solid #8998ae; border-radius: 8px; font: inherit; margin-top: .3rem; }
+.account button { padding: .7rem; background: transparent; color: #2449a5; font-weight: 600; border: none; cursor: pointer; }
+.account form button { color: white; background: #2449a5; border-radius: 8px; }
+.account button:disabled { opacity: .6; }
+.account span { display: block; }

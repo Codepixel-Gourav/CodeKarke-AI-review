@@ -1,3 +1,4 @@
+import { Account } from '../account/Account'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ClipboardList, MessageCircle } from 'lucide-react'
 import { Brand } from '../Brand'
@@ -86,6 +87,7 @@ export default function Dashboard() {
           ))}
         </div>
         <p className="learning-storage">Progress is saved in this browser.</p>
+        <Account />
       </main>
     </div>
   )
