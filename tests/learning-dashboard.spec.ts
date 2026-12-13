@@ -29,6 +29,9 @@ test('resumes lessons and projects from saved learning progress', async ({ page 
     .toHaveAttribute('href', '#/spring-boot/project')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 
+  await page.getByRole("button", { name: "View certificate" }).click()
+  await expect(page.getByRole("dialog")).toContainText("Spring Boot")
+  await page.getByRole("button", { name: "Close", exact: true }).click()
   await page.reload()
   await expect(page.getByText('9 of 54', { exact: true })).toBeVisible()
   await java.getByRole('link', { name: 'Loops', exact: true }).click()

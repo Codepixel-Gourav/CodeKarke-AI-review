@@ -19,3 +19,15 @@
 @media (max-width: 720px) {
   .learning-totals, .learning-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.award { margin: auto; padding: clamp(1.3rem,5vw,4rem); width: min(94%,46rem); text-align: center; border: 6px double #445da9; color: #13264d; background: #fcfcff; overflow-wrap: anywhere; }
+.award::backdrop { background: #0d1934aa; }
+.award h2 { font: 2rem Georgia,serif; margin-block: 1rem; }
+.award strong, .award h3 { display: block; margin-block: 1rem; font-size: 1.6rem; color: #354da0; }
+.award .learning-actions { justify-content: center; margin-top: 1.8rem; }
+@media print {
+  body:has(.award[open]) * { visibility: hidden; }
+  body .award[open], body .award[open] * { visibility: visible; }
+  .award[open] { position: fixed; inset: 0; width: 95%; }
+  .award .learning-actions { display: none; }
+  .award::backdrop { background: transparent; }
+}

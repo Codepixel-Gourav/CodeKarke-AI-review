@@ -1,3 +1,4 @@
+import { Certificate } from './Certificate'
 import { active } from "../account/storage"
 import { Account } from '../account/Account'
 import { useEffect, useRef, useState } from 'react'
@@ -60,6 +61,7 @@ export default function Dashboard() {
       <main className="container-shell learning-main">
         <h1 ref={title} tabIndex={-1}>My learning</h1>
         <p className="learning-intro">Resume a lesson, practice with the AI Tutor, or finish a course project.</p>
+        <a className="learning-back" href="#/lab">Open code playground</a>
         <Account />
         <dl className="learning-totals">
           <div><dt><BookOpen size={18} aria-hidden="true" /> Lessons completed</dt><dd>{completed} of {available}</dd></div>
@@ -74,6 +76,7 @@ export default function Dashboard() {
               <progress aria-label={`${course.title} lesson progress`} max={course.lessons.length} value={completed} />
               <p>{quizzes} quizzes attempted <span aria-hidden="true">·</span> {milestones} of {projectTotal} project milestones</p>
               <div className="learning-actions">
+                {finished && <Certificate title={course.title} />}
                 {next ? (
                   <>
                     <a className="hero-button primary-button" href={topicHref(course.id, next.id)}>{next.title} <ArrowRight size={16} aria-hidden="true" /></a>

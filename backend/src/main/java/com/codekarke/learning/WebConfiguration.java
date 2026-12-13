@@ -34,7 +34,7 @@ class ResponseHeaders extends OncePerRequestFilter {
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
         response.setHeader("X-Frame-Options", "DENY");
         response.setHeader("Content-Security-Policy",
-                "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+                "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
         var path = request.getServletPath();
         if (path.startsWith("/api/account")) response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         if (path.equals("/") || path.equals("/index.html")) {

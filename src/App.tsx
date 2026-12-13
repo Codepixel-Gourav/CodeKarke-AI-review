@@ -191,6 +191,7 @@ function PracticeCard({ exercise }: { exercise: (typeof exercises)[number] }) {
 
 const Course = lazy(() => import('./java/Course'))
 const Tutor = lazy(() => import('./tutor/Tutor'))
+const Lab = lazy(() => import('./lab/Lab'))
 const Dashboard = lazy(() => import('./learning/Dashboard'))
 const Library = lazy(() => import('./library/Library'))
 
@@ -215,6 +216,7 @@ export function App() {
     return <Suspense fallback={<p className="container-shell">Loading AI Tutor…</p>}><Tutor key={hash} hash={hash} /></Suspense>
   }
 
+  if (hash === "#/lab") return <Suspense fallback={<p>Loading playground…</p>}><Lab /></Suspense>
   if (hash === '#/library') {
     return <Suspense fallback={<p className="container-shell">Loading courses…</p>}><Library /></Suspense>
   }
@@ -245,6 +247,7 @@ function Homepage() {
         <section id="practice" className="practice-section" aria-labelledby="practice-title">
           <div className="section-block container-shell">
             <SectionHeading id="practice-title" title="Practice your skills">Try a short exercise and get feedback as you go.</SectionHeading>
+            <a className="hero-button outline-button" href="#/lab">Open code playground</a>
             <div className="grid items-start gap-4 md:grid-cols-3">
               {exercises.map((exercise) => <PracticeCard key={exercise.title} exercise={exercise} />)}
             </div>

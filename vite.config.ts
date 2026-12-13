@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? '/CodeKarke-AI/' : '/',
+  optimizeDeps: { include: ["sql.js", "quickjs-emscripten"] },
+  worker: { format: "es" },
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
