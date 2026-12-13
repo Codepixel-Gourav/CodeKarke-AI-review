@@ -1,3 +1,4 @@
+import { selectedExample } from './lesson'
 import { useEffect, useRef, useState } from 'react'
 import { Brand } from '../Brand'
 import './lab.css'
@@ -16,9 +17,11 @@ const examples = {
   SQL: "CREATE TABLE tasks(title TEXT, done INT);\nINSERT INTO tasks VALUES ('Read', 1), ('Practice', 0);\nSELECT title FROM tasks WHERE done = 0;",
 }
 
-export default function Lab() {
-  const [language, select] = useState<keyof typeof examples>('JavaScript')
-  const [drafts, edit] = useState(examples)
+export default function Lab({ hash }: { hash: string }) {
+  const example = selectedExample(hash)
+  const initial = example ? { ...examples, [example.language]: example.code } : examples
+  const [language, select] = useState<keyof typeof examples>(example?.language ?? 'JavaScript')
+  const [drafts, edit] = useState(initial)
   const [output, show] = useState('Run your code to see the result.')
   const [running, setRunning] = useState(false)
   const stop = useRef(() => {})
@@ -54,11 +57,12 @@ export default function Lab() {
   return <main className="container-shell lab">
     <Brand />
     <h1>Code playground</h1>
+    {example && <a href={example.back}>← Back to {example.title}</a>}
     <p>Each run starts fresh in your browser. Java uses Main.java and the TeaVM library subset. Python runs with a virtual filesystem. Drafts last until you leave this page.</p>
     <div className="lab-tools">
       {(['JavaScript','SQL','Java','Python'] as const).map(item => <button key={item} aria-pressed={language === item}
         disabled={running} onClick={() => { select(item); show('Ready') }}>{item}</button>)}
-      <button disabled={running} onClick={() => edit({ ...drafts, [language]: examples[language] })}>Reset example</button>
+      <button disabled={running} onClick={() => edit({ ...drafts, [language]: initial[language] })}>Reset example</button>
       {running ? <button onClick={() => { stop.current(); setRunning(false); show('Stopped.') }}>Stop</button>
         : <button className="hero-button primary-button" onClick={run}>Run code</button>}
     </div>

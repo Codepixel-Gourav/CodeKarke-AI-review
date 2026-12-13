@@ -1,3 +1,4 @@
+import { lessonCode } from '../lab/lesson'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Menu } from 'lucide-react'
 import { Brand } from '../Brand'
@@ -38,6 +39,7 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
   const project = projects[course.id]
   const index = topics.findIndex((topic) => topic.id === topicId)
   const topic = topics[index]
+  const runnable = topic && lessonCode(course, topic)
   const previous = topics[index - 1]
   const next = topics[index + 1]
   const [menuOpen, setMenuOpen] = useState(false)
@@ -118,6 +120,7 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
               <div className="course-title">
                 <p>Topic {chapterNumber(index)}</p>
                 <h1>{topic.title}</h1>
+                {runnable && <a className="course-button outline" href={runnable.href}>Try in playground</a>}
                 <a className="course-button outline" href={tutorHref(course.id, topic.id)}>Learn with AI Tutor</a>
               </div>
               {progressPanel}

@@ -218,7 +218,7 @@ export function App() {
   }
 
   if (hash === "#/studio") return <Suspense fallback={<p>Loading editor…</p>}><Studio /></Suspense>
-  if (hash === "#/lab") return <Suspense fallback={<p>Loading playground…</p>}><Lab /></Suspense>
+  if (hash === "#/lab" || hash.startsWith("#/lab?")) return <Suspense fallback={<p>Loading playground…</p>}><Lab key={hash} hash={hash} /></Suspense>
   if (hash === '#/library') {
     return <Suspense fallback={<p className="container-shell">Loading courses…</p>}><Library /></Suspense>
   }

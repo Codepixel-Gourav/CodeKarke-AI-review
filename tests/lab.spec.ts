@@ -23,3 +23,22 @@ for (const language of ['Python', 'Java']) {
     await expect(page.getByRole('status')).toContainText('Total 50', { timeout: 50000 })
   })
 }
+
+test('opens a lesson with its SQL prerequisites and returns to the same lesson', async ({ page }) => {
+  await page.goto('./#/sql/joins')
+  await page.getByRole('link', { name: 'Try in playground' }).click()
+  await page.getByRole('button', { name: 'Run code' }).click()
+  await expect(page.getByRole('status')).toContainText('Write notes | NULL')
+  await page.getByRole('link', { name: /Back to Combine Tables/ }).click()
+  await expect(page).toHaveURL('./#/sql/joins')
+})
+
+test('runs both assertions from the JavaScript functions lesson', async ({ page }) => {
+  await page.goto('./#/lab?course=javascript&lesson=functions')
+  const run = page.getByRole('button', { name: 'Run code' })
+  await run.click()
+  await expect(page.getByRole('status')).toHaveText('Finished without output.')
+  await page.getByLabel('Source code').fill('console.assert(false, "check your sum")')
+  await run.click()
+  await expect(page.getByRole('status')).toContainText('Assertion failed check your sum')
+})

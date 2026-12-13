@@ -17,9 +17,15 @@ async function runJS(source: string) {
   })
   vm.setProp(vm.global, 'print', log)
   log.dispose()
-  const result = vm.evalCode('const console = { log: print };\n' + source)
+  const result = vm.evalCode(`const console = {
+    log: print, warn: print, error: print,
+    assert(condition, ...message) {
+      if (!condition) print("Assertion failed", ...message)
+    }
+  };
+` + source)
   if (result.error) return vm.getString(result.error)
-  return output || vm.getString(result.value)
+  return output || (vm.typeof(result.value) === 'undefined' ? 'Finished without output.' : vm.getString(result.value))
 }
 
 self.onmessage = async ({ data: { language, source } }) => {

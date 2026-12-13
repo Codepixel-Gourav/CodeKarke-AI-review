@@ -6,7 +6,7 @@ CodeKarke AI helps college students, freshers, and job seekers build coding skil
 
 ## Courses
 
-The bundled library contains 10 courses, 72 lessons, 100 quiz questions and 10 capstones. Each capstone includes an optional advanced challenge.
+The bundled library contains 10 courses, 72 lessons, 100 quiz questions and 10 capstones. Each capstone includes an optional advanced challenge. Supported Java, Python, SQL and JavaScript lessons include a **Try in playground** link that loads the example without running it automatically.
 
 - **Core Java** covers 18 chapters, from the first program through collections, Java 8, threading and JDBC.
 - **SQL** covers selecting data, joins, aggregation and transactions with a local SQLite task database.
