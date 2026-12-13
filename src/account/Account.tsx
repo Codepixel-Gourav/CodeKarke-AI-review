@@ -20,8 +20,10 @@ export function Account() {
     try {
       const input = form ? Object.fromEntries(new FormData(form)) : {}
       const result = await account(action, input, user?.id)
-      if (action === '/profile') setMessage('Profile saved.')
-      else if (action === '/recovery-code') {
+      if (action === '/profile') {
+        session?.updateProfile(String(input.name).trim(), String(input.goal).trim())
+        setMessage('Profile saved.')
+      } else if (action === '/recovery-code') {
         form?.reset()
         setMessage('Save this single-use code privately. It replaces any previous code and is shown only now. ' + result.code)
       } else if (action === '/reset') {
