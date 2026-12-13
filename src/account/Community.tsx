@@ -60,6 +60,7 @@ export function Community({ id }: { id: string }) {
       </details>}
       {data.members && <details open={!!editing || undefined}>
         <summary>Admin panel · {data.total} accounts</summary>
+        <a className="learning-back" href="#/studio">Open course studio</a>
         <form key={editing?.id ?? 'new'} onSubmit={async event => {
           event.preventDefault()
           const form = event.currentTarget

@@ -24,3 +24,9 @@ create table if not exists study_notes (
   body text not null,
   updated_at timestamp not null default current_timestamp
 );
+create table if not exists course_editions (
+  slug varchar(60) primary key,
+  draft text not null,
+  published text,
+  revision uuid not null
+);

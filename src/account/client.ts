@@ -10,6 +10,7 @@ export async function account<T = Snapshot>(action = '', input?: unknown, learne
     signal: AbortSignal.timeout(10000),
   })
   if (!response.ok) {
+    if (action.startsWith("/courses/")) throw Error(response.status === 409 ? "Another edit was saved. Reload before publishing." : "Check the course ID and complete every lesson, quiz and project field. Each question needs distinct answers.")
     if (action === '/reset' && [400, 401].includes(response.status)) throw Error('Invalid username or recovery code.')
     if (action === '/recovery-code' && response.status === 401) throw Error('Check your current password or sign in again.')
     if (response.status === 409) throw Error('Username already taken.')

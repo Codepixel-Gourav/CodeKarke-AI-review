@@ -9,7 +9,20 @@ import { javascript, python, web } from './foundations/programming'
 export const categories = ['Programming', 'Web development', 'Backend and data', 'Developer tools', 'Infrastructure', 'AI'] as const
 export const levels = ['Beginner', 'Intermediate'] as const
 
-export const catalog = [
+import type { Topic } from '../java/types'
+import type { GuidedLesson } from './guided'
+
+export interface CourseDefinition {
+  id: string
+  title: string
+  description: string
+  category: typeof categories[number]
+  level: typeof levels[number]
+  language: string
+  lessons: (Topic | GuidedLesson)[]
+}
+
+export const catalog: CourseDefinition[] = [
   {
     id: 'core-java', title: 'Core Java',
     description: 'Write your first Java program, then work with objects, collections, threads and databases.',
@@ -58,6 +71,4 @@ export const catalog = [
     id: 'python', title: 'Python Fundamentals', category: 'Programming', level: 'Beginner',
     description: 'Write Python scripts with control flow, dictionaries and CSV files.', language: 'text', lessons: python,
   },
-] as const
-
-export type CourseDefinition = (typeof catalog)[number]
+]

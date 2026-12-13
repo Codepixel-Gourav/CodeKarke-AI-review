@@ -1,4 +1,11 @@
-export const projects = {
+export interface ProjectDefinition {
+  title: string
+  goal: string
+  milestones: [string, string][]
+  checks: string
+}
+
+export const projects: Record<string, ProjectDefinition> = {
   'core-java': {
     title: 'Build a command-line expense tracker',
     goal: 'Record expenses, summarize them by category and preserve them between runs.',
@@ -103,4 +110,4 @@ export const projects = {
     ],
     checks: 'Two Java rows of 15 and 30 minutes and one SQL row of 20 minutes should print Java 45 and SQL 20.',
   },
-} as const
+}

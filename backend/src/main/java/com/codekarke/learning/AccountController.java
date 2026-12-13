@@ -152,8 +152,12 @@ class AccountController {
     @PostMapping("/progress")
     void save(@RequestHeader("X-Student") UUID expected, HttpSession session, @RequestBody Progress row) {
         UUID id = require(session, expected);
-        if (row.slot() == null || !row.slot().matches("codekarke[.](core-java|sql|spring-boot|ai-assisted-development|git|linux|networking|web|javascript|python)[.](progress|project)[.]v1") ||
+        if (row.slot() == null || !row.slot().matches("codekarke[.][a-z][a-z0-9-]{1,59}[.](progress|project)[.]v1") ||
             row.revision() == null || row.payload() == null || row.payload().length() > 32768)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        String slug = row.slot().split("[.]")[1];
+        if (!java.util.Set.of("core-java","sql","spring-boot","ai-assisted-development","git","linux","networking","web","javascript","python").contains(slug)
+                && db.queryForObject("select count(*) from course_editions where slug=? and published is not null",Integer.class,slug)==0)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         if (row.previous() == null) {
             try {

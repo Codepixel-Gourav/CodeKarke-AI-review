@@ -78,3 +78,9 @@ Use HTTPS and secure session cookies for a hosted server. Sessions expire on ser
 Open **Code playground** from Practice or My learning to run Java (javac and TeaVM), Python 3.12 (WASI), JavaScript or SQLite in a fresh browser worker. Java needs a modern WasmGC browser and a Main class. Use a local development environment for Spring Boot, full JVM libraries and external Python packages. After completing every lesson and project milestone, open the certificate in My learning to print it or save a PDF. Certificates are self-reported.
 
 Signed-in students can opt into the leaderboard. See [administrator setup](docs/production.md#administrator-setup) for study notes, student access and hosted tutor limits.
+
+## Course Studio
+
+On the Spring Boot app, administrators can open **My learning → Admin panel → Open course studio**. Choose a bundled course or create a course with a stable lowercase ID, for example `data-practice`. Add or reorder lessons, write examples, set correct answers and feedback, and define a project with milestones. Save incomplete work as a draft. Publishing requires complete lessons, distinct answer choices and project checks.
+
+A later draft stays separate from the published edition. Other learners see published changes on reload. Unpublishing a custom course hides it while keeping its draft. Deleting an edition removes its draft and published version. For a bundled course both actions restore the bundled version for learners. The extended Java exercises remain in source while the editor updates the shared lesson fields. Avoid reusing IDs for unrelated content because learning progress follows IDs. GitHub Pages serves the bundled catalog only.

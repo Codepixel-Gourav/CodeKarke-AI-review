@@ -6,7 +6,7 @@ CodeKarke AI serves its built course library from Spring Boot. GitHub Pages can 
 
 Create the intended operator account first. Copy its UUID from **My learning → Edit student profile**. Set `ADMIN_LEARNER_ID` to that UUID in the server environment and restart. Sign in again to open **My learning → Admin panel**. An empty setting gives nobody admin access. Never grant the role based on a publicly chosen username.
 
-The administrator can search students, grant or revoke tutor access and publish study notes. Use **Study notes** to edit or remove a published note. The most recent 50 notes are displayed. The versioned course library and quizzes still ship through Git. The opt-in leaderboard uses self-reported lesson counts, so it is unsuitable for graded assessment or prizes.
+The administrator can search students, grant or revoke tutor access and publish study notes. Use **Study notes** to edit or remove a published note. The most recent 50 notes are displayed. Open Course Studio to create, edit and publish courses, quizzes and projects. The opt-in leaderboard uses self-reported lesson counts, so it is unsuitable for graded assessment or prizes.
 
 ## Review checks
 
@@ -19,7 +19,7 @@ Pushes to the `review` branch run frontend builds, Java packaging and browser te
 3. Add the course to the catalog once approved. Use permanent IDs for courses, lessons and project milestones. The browser uses these IDs to match saved progress.
 4. Run the automated catalog and browser checks before deploying. Roll back a release to the last known-good artifact if a published course or route breaks.
 
-The current release mechanism is Git and CI. The catalog is maintained in source, while supplementary notes can be published from the admin panel.
+Git and CI ship the bundled catalog. Course Studio publishes database editions on the Spring Boot server. Include course_editions when backing up the database.
 
 ## Live launch gates
 

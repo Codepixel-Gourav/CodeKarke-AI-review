@@ -64,6 +64,7 @@ const challenges: Record<CourseDefinition['id'], [string, string, string, string
 }
 
 export function Challenge({ course }: { course: CourseDefinition }) {
+  if (!Object.hasOwn(challenges, course.id)) return null
   const [title, task, hint, check] = challenges[course.id]
   return <section className="lesson-section">
     <h2>Advanced challenge</h2>

@@ -16,7 +16,7 @@ const courseIcons = [Coffee, Database, Leaf, Sparkles] as const
 export const courses = catalog.slice(0, courseIcons.length).map((course, index) => ({
   course,
   icon: courseIcons[index],
-  difficulty: course.level,
+  get difficulty() { return course.level },
 }))
 
 export const heroExercise = {

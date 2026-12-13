@@ -191,6 +191,7 @@ function PracticeCard({ exercise }: { exercise: (typeof exercises)[number] }) {
 
 const Course = lazy(() => import('./java/Course'))
 const Tutor = lazy(() => import('./tutor/Tutor'))
+const Studio = lazy(() => import('./studio/Studio'))
 const Lab = lazy(() => import('./lab/Lab'))
 const Dashboard = lazy(() => import('./learning/Dashboard'))
 const Library = lazy(() => import('./library/Library'))
@@ -216,6 +217,7 @@ export function App() {
     return <Suspense fallback={<p className="container-shell">Loading AI Tutor…</p>}><Tutor key={hash} hash={hash} /></Suspense>
   }
 
+  if (hash === "#/studio") return <Suspense fallback={<p>Loading editor…</p>}><Studio /></Suspense>
   if (hash === "#/lab") return <Suspense fallback={<p>Loading playground…</p>}><Lab /></Suspense>
   if (hash === '#/library') {
     return <Suspense fallback={<p className="container-shell">Loading courses…</p>}><Library /></Suspense>
