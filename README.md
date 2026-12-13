@@ -6,7 +6,7 @@ CodeKarke AI helps college students, freshers, and job seekers build coding skil
 
 ## Start here
 
-To run a tested build, sign in to GitHub and open [review branch builds](https://github.com/Naman-coder/CodeKarke-AI/actions/workflows/deploy.yml?query=branch%3Areview). Choose a successful run, download **CodeKarke-AI** under Artifacts and extract it. With Java 17 or 21 installed, double-click **Start-CodeKarke.cmd** on Windows or run `java -jar CodeKarke.jar` from the extracted directory. Open http://127.0.0.1:8080. Keep the terminal open and use Ctrl+C to stop. The package contains the React site and Spring Boot backend. The source code lives in the repository.
+To run a tested build, sign in to GitHub and open [review branch builds](https://github.com/Codepixel-Gourav/CodeKarke-AI-review/actions/workflows/deploy.yml?query=branch%3Areview). Choose a successful run, download **CodeKarke-AI** under Artifacts and extract it. With Java 17 or 21 installed, double-click **Start-CodeKarke.cmd** on Windows or run `java -jar CodeKarke.jar` from the extracted directory. Open http://127.0.0.1:8080. Keep the terminal open and use Ctrl+C to stop. The package contains the React site and Spring Boot backend. The source code lives in the repository.
 
 To edit the project, open the repository's [root pom.xml](pom.xml) in IntelliJ. Java sources are in [backend/src/main/java/com/codekarke/learning](backend/src/main/java/com/codekarke/learning), the entry point is [CodeKarkeApplication.java](backend/src/main/java/com/codekarke/learning/CodeKarkeApplication.java) and the React frontend is in [src](src).
 
