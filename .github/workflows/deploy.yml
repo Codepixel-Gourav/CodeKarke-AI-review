@@ -62,6 +62,9 @@ jobs:
           npm run package:server
           npm run test:server:browser
 
+      - name: Test concurrent reads and restore a PostgreSQL backup
+        run: bash scripts/check-postgres.sh
+
       - name: Assemble tested local application
         run: node scripts/bundle.mjs
 

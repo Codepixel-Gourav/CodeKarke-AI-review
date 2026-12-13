@@ -32,6 +32,8 @@ class CommunityTest {
         var admin = new UUID(0,1);
         var learner = UUID.randomUUID();
         var manager = student(admin,"manager").getSession();
+        var stats=(java.util.Map<?,?>)practice.practice(admin,manager,"view",new PracticeController.Input(null,null,null));
+        assertTrue(stats.containsKey("metrics"));
         var request = student(learner,"student");
         var note = new CommunityController.Action(null,"Study plan","Practice SQL",false);
         assertThrows(ResponseStatusException.class, () -> community.community("publish",learner,request.getSession(),note));
@@ -48,5 +50,41 @@ class CommunityTest {
         assertFalse(tutor.allowed(request,true));
         community.community("tutor",admin,manager,new CommunityController.Action(learner,null,null,false));
         assertFalse(tutor.allowed(request,false));
+    }
+
+    @Autowired AccountController accounts;
+    @Autowired tools.jackson.databind.ObjectMapper json;
+    @Autowired PracticeController practice;
+
+    @Test
+    void identityFlowRejectsInvalidStateAndReplayedCodes() throws Exception {
+        var env=new org.springframework.mock.env.MockEnvironment()
+            .withProperty("GOOGLE_CLIENT_ID","test-client").withProperty("GOOGLE_CLIENT_SECRET","test-secret")
+            .withProperty("GOOGLE_REDIRECT_URI","http://localhost:8080/")
+            .withProperty("RESEND_API_KEY","test").withProperty("OTP_FROM","test@example.org");
+        var identity=new IdentityController(db,accounts,json,env) {
+            String sent;
+            @Override void sendCode(String address,String code) { sent=code; }
+            @Override tools.jackson.databind.JsonNode exchange(java.net.http.HttpRequest.Builder request) {
+                return request.build().uri().getHost().equals("oauth2.googleapis.com")
+                    ? json.readTree("{\"access_token\":\"test\"}")
+                    : json.readTree("{\"email_verified\":true,\"sub\":\"google-test\",\"email\":\"user@example.org\"}");
+            }
+        };
+        var request=new MockHttpServletRequest();
+        identity.begin(request.getSession());
+        var flow=(IdentityController.Flow)request.getSession().getAttribute("googleFlow");
+        assertThrows(ResponseStatusException.class,()->identity.login(new IdentityController.Callback("code","bad"),request));
+        identity.login(new IdentityController.Callback("code",flow.state()),request);
+        var session=request.getSession();
+        UUID id=(UUID)session.getAttribute("learner");
+        assertNotNull(id);
+        var input=new IdentityController.Email("other@example.org",null);
+        identity.email("send",id,input,session,request);
+        assertThrows(ResponseStatusException.class,()->identity.email("send",id,input,session,request));
+        var code=new IdentityController.Email(null,identity.sent);
+        identity.email("verify",id,code,session,request);
+        assertEquals("other@example.org",db.queryForObject("select verified_email from learners where id=?",String.class,id));
+        assertThrows(ResponseStatusException.class,()->identity.email("verify",id,code,session,request));
     }
 }

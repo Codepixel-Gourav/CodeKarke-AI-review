@@ -58,7 +58,7 @@ class IdentityController {
             .collect(Collectors.joining("&"));
     }
     private ResponseStatusException invalid() { return new ResponseStatusException(HttpStatus.BAD_REQUEST); }
-    private JsonNode exchange(HttpRequest.Builder request) {
+    JsonNode exchange(HttpRequest.Builder request) {
         try {
             var response=http.send(request.timeout(Duration.ofSeconds(6)).build(),HttpResponse.BodyHandlers.ofString());
             if (response.statusCode()/100==2) return json.readTree(response.body());
@@ -131,11 +131,7 @@ class IdentityController {
                 if (pending!=null && now-pending.sent()<60000) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
                 accounts.limit("recipient-"+address.toLowerCase(Locale.ROOT));
                 String code=String.valueOf(random.nextInt(100000,1000000));
-                exchange(HttpRequest.newBuilder(URI.create("https://api.resend.com/emails"))
-                    .header("Authorization","Bearer "+config("RESEND_API_KEY")).header("Content-Type","application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(Map.of("from",config("OTP_FROM"),
-                        "to",List.of(address),"subject","CodeKarke email verification",
-                        "text","Your verification code is "+code+". It expires in 10 minutes. Never share this code.")))));
+                sendCode(address,code);
                 session.setAttribute("emailOtp",new Pending(address,encoder.encode(code),now,5));
                 return Map.of("sent",true);
             }
@@ -147,6 +143,14 @@ class IdentityController {
             db.update("update learners set verified_email=? where id=?",pending.email(),student);
             return status(student);
         }
+    }
+
+    void sendCode(String address,String code) {
+        exchange(HttpRequest.newBuilder(URI.create("https://api.resend.com/emails"))
+            .header("Authorization","Bearer "+config("RESEND_API_KEY")).header("Content-Type","application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(Map.of("from",config("OTP_FROM"),
+                "to",List.of(address),"subject","CodeKarke email verification",
+                "text","Your verification code is "+code+". It expires in 10 minutes. Never share this code.")))));
     }
 
     private Object status(UUID student) {
