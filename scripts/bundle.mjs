@@ -1,8 +1,13 @@
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const output = 'target/CodeKarke-AI'
 mkdirSync(output, { recursive: true })
+mkdirSync(join(output,'scripts'),{recursive:true})
+copyFileSync('scripts/judge.mjs',join(output,'scripts/judge.mjs'))
+for (const name of ['quickjs-emscripten','quickjs-emscripten-core','@jitl']) {
+  cpSync(join('node_modules',name),join(output,'node_modules',name),{recursive:true})
+}
 copyFileSync('backend/target/codekarke-backend-0.1.0.jar', join(output, 'CodeKarke.jar'))
 copyFileSync('.env.example', join(output, 'env.example.txt'))
 writeFileSync(join(output, 'Start-CodeKarke.cmd'), [
@@ -20,5 +25,7 @@ Press Ctrl+C in the terminal to stop the app.
 Keep the data folder when upgrading. It contains accounts and learning progress.
 The local app works without AI credentials. For live tutoring, copy env.example.txt
 to .env beside CodeKarke.jar, set GROQ_API_KEY privately, and restart.
+For hidden tests, install Node 24 and set JUDGE_NODE to the absolute node executable path
+in the environment before launching Java from the extracted folder. Leave it unset for browser practice.
 Keep this folder private. Never share your .env or data folder.
 `)

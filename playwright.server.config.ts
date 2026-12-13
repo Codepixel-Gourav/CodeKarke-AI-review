@@ -8,7 +8,7 @@ export default defineConfig({
   use: { ...config.use, baseURL },
   webServer: {
     command: 'npm start',
-    env: { DB_URL: 'jdbc:h2:mem:browser', HOST: '127.0.0.1', PORT: '4175' },
+    env: { JUDGE_NODE: process.execPath, DB_URL: 'jdbc:h2:mem:browser', HOST: '127.0.0.1', PORT: '4175' },
     url: baseURL,
   },
 })

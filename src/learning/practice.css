@@ -15,3 +15,9 @@
 .coach-options label {min-width:0}
 .coach-options select {max-width:100%;background:var(--tint);border-radius:8px;padding:.5rem}
 .practice .coach-code {background:var(--editor);color:white;font:1rem/1.6 monospace;tab-size:2}
+.weekly {margin:1rem 0;background:var(--tint);border-radius:14px;padding:1rem .5rem}
+.weekly figcaption {text-align:center;color:var(--primary);font-weight:600}
+.weekly>div {display:grid;grid-template-columns:repeat(7,1fr);align-items:end;gap:3px;margin-top:.875rem}
+.weekly>div>div {text-align:center;font-size:clamp(.625rem,2.4vw,.875rem);font-variant-numeric:tabular-nums}
+.weekly span {display:block;width:65%;background:var(--secondary);margin:.25rem auto;border-radius:6px 6px 0 0}
+.weekly>div>div:last-child span {background:#c24c1b}

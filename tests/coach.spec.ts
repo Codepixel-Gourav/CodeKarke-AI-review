@@ -20,13 +20,22 @@ test('coach uses progress and validates generated questions before displaying th
   await expect(page.getByText('आपकी पढ़ाई का रास्ता')).toBeVisible()
 })
 
-test('browser runner submits outputs and awards XP once',async ({page,baseURL})=>{
+test('server sandbox grades hidden cases and awards XP once',async ({page,baseURL})=>{
   test.skip(!baseURL?.includes(':4175'),'Requires Spring Boot')
   test.setTimeout(90000)
   const response = await page.request.post('/api/account/signup',{
     headers:{'X-Student':'guest'},data:{username:'coach_'+Date.now(),password:'test-only-password'},
   })
   expect(response.ok()).toBeTruthy()
+  const headers = {"X-Student":(await response.json()).profile.id}
+  const call = (action:string,data:object)=>page.request.post("/api/account/judge/"+action,{headers,data})
+  const catalog=await (await page.request.get("/api/account/judge/catalog")).json()
+  expect(catalog.server).toBe(true)
+  expect(catalog.tasks).toHaveLength(106)
+  expect((await call("start",{task:"positive"})).status()).toBe(400)
+  expect((await call("grade",{outputs:[]})).status()).toBe(403)
+  expect((await call("submit",{task:"positive",code:"function solve(){return false}"})).status()).toBe(422)
+  expect((await call("submit",{task:"positive",code:"function solve(){while(true){}}"})).status()).toBe(422)
   await page.goto('./#/coach')
   const submit=page.getByRole('button',{name:'Submit solution'})
   await submit.click()
@@ -38,4 +47,8 @@ test('browser runner submits outputs and awards XP once',async ({page,baseURL})=
   await expect(submit).toBeEnabled({timeout:15000})
   await page.reload()
   await expect(page.getByText('25 XP · 1 day streak')).toBeVisible()
+  await expect(page.locator(".weekly time")).toHaveCount(7)
+  await page.getByLabel("Search exercises").fill("Rainwater")
+  await page.getByRole("combobox",{name:/Exercise/}).selectOption("water")
+  await expect(page.getByText(/trapped rainwater/)).toBeVisible()
 })

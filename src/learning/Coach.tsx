@@ -102,13 +102,23 @@ function Roadmap({goal, hindi}:{goal:string,hindi:boolean}) {
   </section>
 }
 
-const tasks = {
-  positive:['Positive sum','Sum only numbers above zero.','[4, -1, 2] → 6'],
-  distinct:['Distinct values','Count the different integers.','[1, 1, 3] → 2'],
-  streak:['Longest run','Find the longest consecutive run of positive numbers.','[1, 0, 2, 3] → 2'],
+type Problem = {id:string, group:string, title:string, prompt:string, example:string}
+type Library = {tasks:Problem[], server:boolean}
+type Rewards = { xp:number, streak:number, solved:string[], weekly:Record<string,number> }
+type Grade = {passed:number,total:number,rewards:Rewards}
+const fallback:Problem={id:'positive',group:'Fundamentals',title:'Positive sum',prompt:'Sum only numbers above zero.',example:'[4, -1, 2] → 6'}
+
+function Weekly({weekly}:{weekly:Rewards['weekly']}) {
+  const peak=Math.max(...Object.values(weekly),25)
+  return <figure className="weekly">
+    <figcaption>XP earned · Last 7 days (UTC)</figcaption>
+    <div>{Object.entries(weekly).map(([date,xp])=><div key={date} title={date+' · '+xp+' XP'}>
+      <b>{xp}</b><span style={{height:Math.max(2,xp*84/peak)}}/>
+      <time dateTime={date}>{date.slice(5)}</time>
+    </div>)}</div>
+  </figure>
 }
-type Task = keyof typeof tasks
-type Rewards = { xp:number, streak:number, solved:Task[] }
+
 type Batch = { token:string, inputs:number[][] }
 const starter = 'function solve(values) {\n  return 0\n}'
 
@@ -131,26 +141,42 @@ function execute(source:string, inputs:number[][]):Promise<number[]> {
 }
 
 function Judge({id,hindi}:{id?:string,hindi:boolean}) {
-  const [task,setTask] = useState<Task>('positive')
-  const [drafts,setDrafts] = useState({positive:starter,distinct:starter,streak:starter})
+  const [task,setTask] = useState('positive')
+  const [library,setLibrary] = useState<Library>()
+  const [search,setSearch]=useState('')
+  const [category,setCategory]=useState('All')
+  const [unsolved,setUnsolved]=useState(false)
+  const [drafts,setDrafts] = useState<Record<string,string>>({})
   const [busy,setBusy] = useState(false)
   const [result,setResult] = useState('')
   const [rewards,setRewards] = useState<Rewards>()
   useEffect(()=>{
+    if (import.meta.env.BASE_URL==='/') fetch('/api/account/judge/catalog',{cache:'no-store'})
+      .then(async r=>{if(r.ok) setLibrary(await r.json())}).catch(()=>{})
     if (id) account<Rewards>('/judge/rewards',{},id).then(setRewards).catch(()=>setResult('Could not load XP. Refresh to retry.'))
   },[id])
-  const code = drafts[task]
+  const code = drafts[task]??starter
+  const tasks=library?.tasks??[fallback]
+  const problem=tasks.find(t=>t.id===task)??fallback
+  const filtered=tasks.filter(t=>(category==='All'||category===t.group) &&
+    (!unsolved||!rewards?.solved.includes(t.id)) && (t.title+' '+t.prompt).toLowerCase().includes(search.toLowerCase().trim()))
+  function choose(id:string) {setTask(id);setResult('')}
   async function run(review:boolean) {
     setBusy(true)
     setResult('')
     try {
       if (review) {
         setResult(await ask('JavaScript debugging','Review this JavaScript solution in '+(hindi?'Hindi':'English')+
-          '. Identify a bug, give a failing input or edge case and a small fix. Discuss complexity. Task: '+tasks[task][1]+'\n'+code))
+          '. Identify a bug, give a failing input or edge case and a small fix. Discuss complexity. Task: '+problem.prompt+'\n'+code.slice(0,1150)))
       } else {
-        const batch = await account<Batch>('/judge/start',{task},id)
-        const outputs = await execute(code,batch.inputs)
-        const grade = await account<{passed:number,total:number,rewards:Rewards}>('/judge/grade',{token:batch.token,outputs},id)
+        let grade:Grade
+        if (library?.server) {
+          grade=await account<Grade>('/judge/submit',{task,code},id)
+        } else {
+          const batch = await account<Batch>('/judge/start',{task},id)
+          const outputs = await execute(code,batch.inputs)
+          grade=await account<Grade>('/judge/grade',{token:batch.token,outputs},id)
+        }
         setRewards(grade.rewards)
         setResult(grade.passed+' / '+grade.total+' passed · '+(grade.passed===grade.total?'Accepted':'Check empty arrays, duplicates and negative numbers.'))
       }
@@ -160,20 +186,34 @@ function Judge({id,hindi}:{id?:string,hindi:boolean}) {
   return <section>
     <h2>{hindi?'कोड अभ्यास':'Coding judge'} · JavaScript</h2>
     {rewards && <article><strong>{rewards.xp} XP · {rewards.streak} day streak</strong>
-      <p>{rewards.solved.length? '🏅 First solve · ':''}{rewards.solved.length===3?'🏆 Array master · ':''}{rewards.streak>=3?'🔥 Consistent · ':''}{rewards.solved.length}/3 solved</p>
+      <p>{rewards.solved.length? '🏅 First solve · ':''}{['positive','distinct','streak'].every(id=>rewards.solved.includes(id))?'🏆 Array master · ':''}{rewards.streak>=3?'🔥 Consistent · ':''}{rewards.solved.length}/{tasks.length} solved</p>
+      <Weekly weekly={rewards.weekly}/>
       <small>25 XP per first solve, 10 per correct daily challenge. A first solve or daily attempt keeps your UTC streak alive.</small>
     </article>}
-    <nav>{(Object.keys(tasks) as Task[]).map(key=><button key={key} disabled={busy} aria-pressed={key===task} onClick={()=>{setTask(key);setResult('')}}>
-      {rewards?.solved.includes(key)?'✓ ':''}{tasks[key][0]}</button>)}</nav>
-    <p>{tasks[task][1]} Input is an integer array. Return 0 for an empty array.</p>
-    <pre>{tasks[task][2]}</pre>
+    {library && <fieldset disabled={busy}>
+      <label>Search exercises<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Try median or pairs" /></label>
+      <div className="coach-options">
+        <label>Category <select value={category} onChange={e=>setCategory(e.target.value)}>
+          {['All',...new Set(tasks.map(t=>t.group))].map(c=><option key={c}>{c}</option>)}
+        </select></label>
+        <label><input style={{width:'auto'}} type="checkbox" checked={unsolved} onChange={e=>setUnsolved(e.target.checked)}/> Unsolved only</label>
+      </div>
+      <div className="coach-options"><label>Exercise ({filtered.length}) <select value={filtered.some(t=>t.id===task)?task:''} onChange={e=>choose(e.target.value)}>
+        <option disabled value="">Choose an exercise</option>
+        {filtered.map(t=><option key={t.id} value={t.id}>{rewards?.solved.includes(t.id)?'✓ ':''}{t.title}</option>)}
+      </select></label></div>
+      {filtered.length===0 && <p>No matches. Reset the filters to see all exercises.</p>}
+    </fieldset>}
+    <h3><strong>{problem.title}</strong></h3>
+    <p>{problem.prompt} The array contains up to 40 integers from −10 through 10. Return 0 for an empty array.</p>
+    <pre>{problem.example}</pre>
     <textarea className="coach-code" aria-label="JavaScript solution" spellCheck={false} rows={7} disabled={busy} maxLength={1150} value={code}
       onChange={e=>{setDrafts({...drafts,[task]:e.target.value});setResult('')}} />
     {!id && <p>Sign in from My learning on the Java server to submit.</p>}
-    <button disabled={!id || busy} onClick={()=>void run(false)}>{hindi?'जमा करें':'Submit solution'}</button>
+    <button disabled={!id || busy || !library} onClick={()=>void run(false)}>{hindi?'जमा करें':'Submit solution'}</button>
     <button disabled={busy} onClick={()=>void run(true)}>{hindi?'AI से जाँच कराएँ':'Send code for AI review'}</button>
     <p role="status">{busy?'Working…':result}</p>
-    <small>Submissions run locally and send outputs for grading. AI review sends your code to the tutor provider. Remove secrets first.</small>
+    <small>{library?.server?'Hidden tests run in the server sandbox. Submitting sends your solution to the server.':'Browser practice sends outputs for grading.'} AI review sends your code to the tutor provider. Remove secrets first.</small>
   </section>
 }
 

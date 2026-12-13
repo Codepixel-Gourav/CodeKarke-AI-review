@@ -17,7 +17,9 @@ class JudgeController {
     private final JdbcTemplate db;
     private final SecureRandom random = new SecureRandom();
 
-    JudgeController(AccountController accounts, JdbcTemplate db) {
+    private final ServerRunner runner;
+    JudgeController(AccountController accounts, JdbcTemplate db, ServerRunner runner) {
+        this.runner=runner;
         this.accounts = accounts;
         this.db = db;
     }
@@ -25,41 +27,48 @@ class JudgeController {
     record Submission(String task, UUID token, List<Integer> outputs) {}
     record Batch(UUID token, String task, List<List<Integer>> inputs, Instant expires) {}
 
-    private static int expected(String task, List<Integer> values) {
-        return switch (task) {
-            case "distinct" -> new HashSet<>(values).size();
-            case "positive" -> values.stream().filter(n -> n > 0).mapToInt(n -> n).sum();
-            case "streak" -> {
-                int longest = 0, run = 0;
-                for (int n : values) {
-                    run = n > 0 ? run+1 : 0;
-                    longest = Math.max(longest,run);
-                }
-                yield longest;
-            }
-            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        };
+    record Source(String task,String code) {}
+
+    @GetMapping("/catalog")
+    Object catalog() {
+        return Map.of("tasks",Problems.catalog,"server",runner.enabled());
+    }
+
+    @PostMapping("/submit")
+    Object submit(@RequestHeader("X-Student") UUID id,HttpSession session,@RequestBody Source input) {
+        accounts.require(session,id);
+        accounts.limit("judge-"+id);
+        if (!Problems.has(input.task())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        var tests=cases();
+        var outputs=runner.run(input.code(),tests);
+        return score(id,session,new Batch(UUID.randomUUID(),input.task(),tests,Instant.now()),outputs);
     }
 
     @PostMapping("/start")
     Object start(@RequestHeader("X-Student") UUID id, HttpSession session, @RequestBody Submission input) {
         accounts.require(session,id);
         accounts.limit("judge-"+id);
-        if (input.task()==null || !Set.of("positive","distinct","streak").contains(input.task()))
+        if (runner.enabled() || !Problems.has(input.task()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        List<List<Integer>> tests = new ArrayList<>(List.of(List.<Integer>of(), List.of(0),
-            List.of(-5,-2,-5), List.of(2,2,-1,0,3,4,5), List.of(7,7,7)));
-        for (int i=0; i<10; i++)
-            tests.add(random.ints(1+random.nextInt(40),-10,11).boxed().toList());
-        Collections.shuffle(tests,random);
+        var tests=cases();
         var batch = new Batch(UUID.randomUUID(),input.task(),tests,Instant.now().plusSeconds(90));
         session.setAttribute("judge",batch);
         return Map.of("token",batch.token(),"inputs",tests);
     }
 
+    private List<List<Integer>> cases() {
+        List<List<Integer>> tests = new ArrayList<>(List.of(List.<Integer>of(), List.of(0),
+            List.of(-5,-2,-5), List.of(2,2,-1,0,3,4,5,6,-6,3,2,7,8,9,10,-10), List.of(7,7,7)));
+        for (int i=0; i<10; i++)
+            tests.add(random.ints(1+random.nextInt(40),-10,11).boxed().toList());
+        Collections.shuffle(tests,random);
+        return tests;
+    }
+
     @PostMapping("/grade")
     Object grade(@RequestHeader("X-Student") UUID id, HttpSession session, @RequestBody Submission input) {
         accounts.require(session,id);
+        if (runner.enabled()) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         Batch batch;
         synchronized(session) {
             batch = (Batch)session.getAttribute("judge");
@@ -68,9 +77,13 @@ class JudgeController {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
             session.removeAttribute("judge");
         }
+        return score(id,session,batch,input.outputs());
+    }
+
+    private Object score(UUID id,HttpSession session,Batch batch,List<Integer> outputs) {
         int passed = 0;
         for (int n=0; n<batch.inputs().size(); n++)
-            if (Objects.equals(input.outputs().get(n),expected(batch.task(),batch.inputs().get(n)))) passed++;
+            if (Objects.equals(outputs.get(n),Problems.answer(batch.task(),batch.inputs().get(n)))) passed++;
         if (passed==batch.inputs().size()) {
             try {
                 db.update("insert into solved_tasks values(?,?,?)",id,batch.task(),LocalDate.now(ZoneOffset.UTC));
@@ -95,6 +108,16 @@ class JudgeController {
             streak++;
             cursor=cursor.minusDays(1);
         }
-        return Map.of("solved",solved,"streak",streak,"xp",correct*10+solved.size()*25);
+        var today=LocalDate.now(ZoneOffset.UTC);
+        var start=today.minusDays(6);
+        Map<LocalDate,Integer> points=new TreeMap<>();
+        for (int i=0;i<7;i++) points.put(start.plusDays(i),0);
+        db.query("""
+            select challenge,10 from attempts where learner=? and correct=true and challenge>=?
+            union all select solved_on,25 from solved_tasks where learner=? and solved_on>=?
+            """,(java.sql.ResultSet rs)->{
+                points.merge(rs.getObject(1,LocalDate.class),rs.getInt(2),Integer::sum);
+            },id,start,id,start);
+        return Map.of("weekly",points,"solved",solved,"streak",streak,"xp",correct*10+solved.size()*25);
     }
 }

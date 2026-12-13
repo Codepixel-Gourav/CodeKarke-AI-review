@@ -13,6 +13,8 @@ export async function account<T = Snapshot>(action = '', input?: unknown, learne
     if (action.startsWith("/courses/")) throw Error(response.status === 409 ? "Another edit was saved. Reload before publishing." : "Check the course ID and complete every lesson, quiz and project field. Each question needs distinct answers.")
     if (action === '/reset' && [400, 401].includes(response.status)) throw Error('Invalid username or recovery code.')
     if (action === '/recovery-code' && response.status === 401) throw Error('Check your current password or sign in again.')
+    if (action === '/judge/submit' && response.status === 422) throw Error('Execution stopped. Check syntax, time limit and integer return value.')
+    if (action === '/judge/submit' && response.status === 503) throw Error('Server runner unavailable. Contact the operator.')
     if (response.status === 409) throw Error('Username already taken.')
     if (response.status === 429) throw Error('Too many attempts. Try again in a minute.')
     if (response.status === 401) throw Error(action === '/login' ? 'Incorrect username or password.' : 'Session expired. Please reload.')
