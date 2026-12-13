@@ -54,3 +54,21 @@ test('accounts reject incorrect credentials, cross-account edits and stale write
   expect((await second.json()).rows).toEqual([])
   expect((await save()).status()).toBe(401)
 })
+
+test('password recovery is single-use and expires existing sessions', async ({ request, baseURL }) => {
+  test.skip(!baseURL?.includes(':4175'), 'Requires packaged Spring Boot')
+  const path = '/api/account'
+  const guest = { 'X-Student': 'guest' }
+  const username = 'reset_' + Date.now()
+  const password = 'original-pass-123'
+  const result = await request.post(path + '/signup', { headers: guest, data: { username, password } })
+  const headers = { 'X-Student': (await result.json()).profile.id }
+  const issued = await request.post(path + '/recovery-code', { headers, data: { password } })
+  const { code } = await issued.json()
+  const data = { username, code, password: 'updated-pass-456' }
+  const reset = () => request.post(path + '/reset', { headers: guest, data })
+  expect((await reset()).ok()).toBeTruthy()
+  expect(await (await request.get(path)).json()).toEqual({})
+  expect((await reset()).status()).toBe(401)
+  expect((await request.post(path + '/login', { headers: guest, data: { username, password: data.password } })).ok()).toBeTruthy()
+})

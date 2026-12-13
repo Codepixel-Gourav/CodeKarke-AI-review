@@ -1,5 +1,5 @@
 export type Profile = { id: string, username: string, name: string, goal: string }
-export type Snapshot = { profile?: Profile, rows?: { slot: string, payload: string, revision: string }[] }
+export type Snapshot = { code?: string, profile?: Profile, rows?: { slot: string, payload: string, revision: string }[] }
 
 export async function account(action = '', input?: unknown, learner = 'guest'): Promise<Snapshot> {
   const response = await fetch('/api/account' + action, {
@@ -10,6 +10,8 @@ export async function account(action = '', input?: unknown, learner = 'guest'): 
     signal: AbortSignal.timeout(10000),
   })
   if (!response.ok) {
+    if (action === '/reset' && [400, 401].includes(response.status)) throw Error('Invalid username or recovery code.')
+    if (action === '/recovery-code' && response.status === 401) throw Error('Check your current password or sign in again.')
     if (response.status === 409) throw Error('Username already taken.')
     if (response.status === 429) throw Error('Too many attempts. Try again in a minute.')
     if (response.status === 401) throw Error(action === '/login' ? 'Incorrect username or password.' : 'Session expired. Please reload.')

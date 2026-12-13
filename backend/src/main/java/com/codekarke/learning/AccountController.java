@@ -45,7 +45,12 @@ class AccountController {
     Object account(HttpServletRequest request) {
         var session = request.getSession(false);
         if (session == null || session.getAttribute("learner") == null) return Map.of();
-        return snapshot((UUID) session.getAttribute("learner"));
+        var id = (UUID) session.getAttribute("learner");
+        if (!version(id).equals(session.getAttribute("version"))) {
+            session.invalidate();
+            return Map.of();
+        }
+        return snapshot(id);
     }
 
     private Object snapshot(UUID id) {
@@ -64,6 +69,7 @@ class AccountController {
         if (!username.matches("[a-z0-9_]{3,32}") || password == null || password.length() < 12 || password.length() > 128)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         UUID id;
+        int sessionVersion = 0;
         if (action.equals("signup")) {
             id = UUID.randomUUID();
             try {
@@ -73,20 +79,58 @@ class AccountController {
                 throw new ResponseStatusException(HttpStatus.CONFLICT);
             }
         } else {
-            var users = db.query("select id,password_hash from learners where username=?",
-                (rs,n) -> Map.entry(rs.getObject(1, UUID.class), rs.getString(2)), username);
-            if (!passwords.matches(password, users.isEmpty() ? dummy : users.get(0).getValue()) || users.isEmpty())
+            record Login(UUID id, String hash, int version) {}
+            var users = db.query("select id,password_hash,session_version from learners where username=?",
+                (rs,n) -> new Login(rs.getObject(1, UUID.class), rs.getString(2), rs.getInt(3)), username);
+            if (!passwords.matches(password, users.isEmpty() ? dummy : users.get(0).hash()) || users.isEmpty())
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-            id = users.get(0).getKey();
+            id = users.get(0).id();
+            sessionVersion = users.get(0).version();
         }
         var old = request.getSession(false);
         if (old != null) old.invalidate();
         request.getSession().setAttribute("learner", id);
+        request.getSession().setAttribute("version", sessionVersion);
         return snapshot(id);
     }
 
+    record Recovery(String username, String code, String password) {}
+
+    @PostMapping("/recovery-code")
+    Object recoveryCode(@RequestHeader("X-Student") UUID expected, HttpSession session,
+                        @RequestBody Credentials input, HttpServletRequest request) {
+        limit(request.getRemoteAddr());
+        UUID id = require(session, expected);
+        String hash = db.queryForObject("select password_hash from learners where id=?", String.class, id);
+        if (input.password() == null || !passwords.matches(input.password(), hash))
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        String code = UUID.randomUUID().toString();
+        if (db.update("update learners set recovery_hash=? where id=? and password_hash=?",
+                passwords.encode(code), id, hash) != 1) throw new ResponseStatusException(HttpStatus.CONFLICT);
+        return Map.of("code", code);
+    }
+
+    @PostMapping(path="/reset", headers="X-Student=guest", consumes="application/json")
+    void reset(@RequestBody Recovery recovery, HttpServletRequest request) {
+        limit(request.getRemoteAddr());
+        if (recovery.password() == null || recovery.password().length() < 12 || recovery.password().length() > 128 ||
+            recovery.username() == null || recovery.code() == null || recovery.code().length() != 36)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        String username = recovery.username().strip().toLowerCase(Locale.ROOT);
+        var hashes = db.queryForList("select recovery_hash from learners where username=? and recovery_hash is not null",
+            String.class, username);
+        if (!passwords.matches(recovery.code(), hashes.isEmpty() ? dummy : hashes.get(0)) || hashes.isEmpty() ||
+            db.update("update learners set password_hash=?,recovery_hash=null,session_version=session_version+1 where username=? and recovery_hash=?",
+                passwords.encode(recovery.password()), username, hashes.get(0)) != 1)
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+    }
+
+    private Integer version(UUID id) {
+        return db.queryForObject("select session_version from learners where id=?", Integer.class, id);
+    }
+
     private UUID require(HttpSession session, UUID expected) {
-        if (!expected.equals(session.getAttribute("learner")))
+        if (!expected.equals(session.getAttribute("learner")) || !version(expected).equals(session.getAttribute("version")))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         return expected;
     }

@@ -12,3 +12,5 @@ create table if not exists learning_progress (
   revision uuid not null,
   primary key (learner, slot)
 );
+alter table learners add column if not exists recovery_hash varchar(255);
+alter table learners add column if not exists session_version integer not null default 0;

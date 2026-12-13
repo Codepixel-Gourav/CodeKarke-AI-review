@@ -6,6 +6,7 @@ import './account.css'
 
 export function Account() {
   const session = useContext(Student)
+  const [reset, setReset] = useState(false)
   const [signup, setSignup] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -19,7 +20,13 @@ export function Account() {
       const input = form ? Object.fromEntries(new FormData(form)) : {}
       const result = await account(action, input, user?.id)
       if (action === '/profile') setMessage('Profile saved.')
-      else session?.change(result)
+      else if (action === '/recovery-code') {
+        form?.reset()
+        setMessage('Save this single-use code privately. It replaces any previous code and is shown only now. ' + result.code)
+      } else if (action === '/reset') {
+        setReset(false)
+        setMessage('Password updated. Sign in with your new password.')
+      } else session?.change(result)
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Please try again.')
     } finally {
@@ -41,17 +48,27 @@ export function Account() {
           <button disabled={busy}>Save profile</button>
         </form>
       </details>
+      <details>
+        <summary>Get a password recovery code</summary>
+        <p>Save a code before you forget your password. Keep it somewhere private.</p>
+        <form onSubmit={event => { event.preventDefault(); void submit('/recovery-code', event.currentTarget) }}>
+          <label>Current password<input name="password" type="password" required maxLength={128} autoComplete="current-password" /></label>
+          <button disabled={busy}>Generate recovery code</button>
+        </form>
+      </details>
     </> : <>
       <p>Sign in to sync progress across devices. Guest progress stays in this browser.</p>
-      <form key={String(signup)} onSubmit={event => {
+      <form key={reset ? "reset" : String(signup)} onSubmit={event => {
         event.preventDefault()
-        void submit(signup ? '/signup' : '/login', event.currentTarget)
+        void submit(reset ? '/reset' : signup ? '/signup' : '/login', event.currentTarget)
       }}>
         <label>Username<input required name="username" pattern="[a-zA-Z0-9_]{3,32}" title="3–32 letters, numbers or underscores" autoComplete="username" /></label>
-        <label>Password<input required name="password" type="password" placeholder="12 characters minimum" minLength={12} maxLength={128} autoComplete={signup ? 'new-password' : 'current-password'} /></label>
-        <button disabled={busy}>{signup ? 'Create account' : 'Sign in'}</button>
+        {reset && <label>Recovery code<input name="code" required minLength={36} maxLength={36} autoComplete="off" /></label>}
+        <label>{reset ? 'New password' : 'Password'}<input required name="password" type="password" placeholder="12 characters minimum" minLength={12} maxLength={128} autoComplete={reset || signup ? 'new-password' : 'current-password'} /></label>
+        <button disabled={busy}>{reset ? 'Reset password' : signup ? 'Create account' : 'Sign in'}</button>
       </form>
-      <button disabled={busy} onClick={() => { setSignup(!signup); setMessage('') }}>{signup ? 'Already a student? Sign in' : 'New here? Create account'}</button>
+      <button disabled={busy} onClick={() => { setSignup(!signup); setReset(false); setMessage('') }}>{signup ? 'Already a student? Sign in' : 'New here? Create account'}</button>
+      <button disabled={busy} onClick={() => { setReset(!reset); setSignup(false); setMessage('') }}>{reset ? 'Back to sign in' : 'Forgot password?'}</button>
     </>}
     <span role="status">{message}</span>
   </section>
