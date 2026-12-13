@@ -7,12 +7,18 @@ const labels = { login: 'Sign in', signup: 'Create account', reset: 'Send reset 
 
 export function Account() {
   const [user, setUser] = useState('')
+  const [profile, setProfile] = useState({ name: '', goal: '' })
   const [mode, setMode] = useState<keyof typeof labels>('login')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     const listener = client?.auth.onAuthStateChange((event, session) => {
       setUser(session?.user.email ?? '')
+      const metadata = session?.user.user_metadata
+      setProfile({
+        name: typeof metadata?.display_name === 'string' ? metadata.display_name : '',
+        goal: typeof metadata?.learning_goal === 'string' ? metadata.learning_goal : '',
+      })
       if (event === 'PASSWORD_RECOVERY') setMode('change')
       if (!session) setMode('login')
     })
@@ -37,6 +43,22 @@ export function Account() {
     {user && <><strong>{user}</strong>
       <button disabled={busy} onClick={() => run(() => auth.signOut({ scope: 'local' }))}>Sign out</button>
       <button onClick={() => setMode(mode === 'change' ? 'login' : 'change')}>{mode === 'change' ? 'Cancel' : 'Change password'}</button></>}
+    {user && mode !== 'change' && <details>
+      <summary>{profile.name ? profile.name + ' · Edit profile' : 'Set up your student profile'}</summary>
+      <form key={profile.name + profile.goal} onSubmit={event => {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        const name = String(data.get('name')).trim()
+        if (!name) return setMessage('Enter a display name.')
+        void run(() => auth.updateUser({ data: {
+          display_name: name, learning_goal: String(data.get('goal')).trim(),
+        } }), 'Profile saved.')
+      }}>
+        <label>Display name<input name="name" autoComplete="nickname" required maxLength={60} defaultValue={profile.name} /></label>
+        <label>Learning goal<input name="goal" maxLength={160} defaultValue={profile.goal} placeholder="Build my first Java app" /></label>
+        <button disabled={busy}>Save profile</button>
+      </form>
+    </details>}
     {(!user || mode === 'change') && <form key={mode} onSubmit={event => {
       event.preventDefault()
       const data = new FormData(event.currentTarget)

@@ -6,3 +6,4 @@
 .account form button { color: white; background: #2449a5; border-radius: 8px; }
 .account button:disabled { opacity: .6; }
 .account span { display: block; }
+.account summary { padding-block: .7rem; cursor: pointer; font-weight: 600; }
