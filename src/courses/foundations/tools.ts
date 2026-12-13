@@ -19,6 +19,13 @@ export const git = [
     'The last command shows a new commit with the inverse of the previous change. Use this sequence in the practice repository only.',
     'Revert your branch-notes change and verify that the original notes are still present.',
     ['Which command creates an inverse commit?', ['git diff', 'git add', 'git revert'], 2, 'Revert records a new commit that undoes the selected change.']),
+  lesson("history",
+    "Trace a Change Through Git History",
+    "When a line changes unexpectedly, compare the history of that file first. Limit the output to one path and look for the commit that changed the text.",
+    "git log --oneline -- notes.txt\ngit log -p -S\"Review branches\" -- notes.txt\ngit blame -- notes.txt",
+    "Run these in your practice repository. The first command lists commits affecting notes.txt. The second shows patches that changed the number of occurrences of the phrase. The third shows the last change attributed to each current line.",
+    "Add a new line in a practice commit. Use git log -S with its exact text and identify the commit that introduced it. Compare the result with git blame.",
+    ["Why use -- before notes.txt?", ["It stages the file", "It separates paths from revisions", "It changes the branch"], 1, "Git treats following arguments as paths."]),
 ]
 
 export const linux = [
@@ -40,6 +47,13 @@ export const linux = [
     'The file is readable and writable by its owner. The ps command prints the current shell process.',
     'Compare modes 600 and 640 on your practice file and explain who can read each version.',
     ['What access does mode 600 give the file owner?', ['Read and write', 'Execute only', 'Read, write and execute'], 0, 'The first digit combines read (4) and write (2).']),
+  lesson("quoting",
+    "Handle Filenames with Spaces",
+    "A shell normally splits an unquoted variable on whitespace. Double quotes expand the variable while keeping a filename together as one argument.",
+    "report=\"weekly study.txt\"\nprintf '<%s>\\n' $report\nprintf '<%s>\\n' \"$report\"",
+    "In Bash the first printf receives two values and prints two lines. The second prints one line containing the complete filename. Neither command creates a file.",
+    "Change report to a name with three words. Predict the number of lines in each case. Repeat with an empty string and compare the argument counts using set -- \"$report\" followed by echo \"$#\".",
+    ["Which expression passes a filename as one argument?", ["\"$report\"", "$report", "report"], 0, "Double quotes preserve whitespace and still expand the variable."]),
 ]
 
 export const networking = [
@@ -61,4 +75,11 @@ export const networking = [
     'With the CodeKarke Java backend running, expect HTTP 200. If it is stopped, curl reports a connection failure before any HTTP status.',
     'Run your own app on two different ports. Compare the response for a valid endpoint, an unknown path and an unused port.',
     ['What does HTTP 404 show?', ['DNS lookup succeeded only', 'An HTTP server responded but did not find the resource', 'The server never received a request'], 1, '404 comes from an HTTP server or intermediary after transport is established.']),
+  lesson("timing",
+    "Measure HTTP Response Time",
+    "Separate time to first byte from total transfer time. A slow first byte can include connection setup and server work. A long gap after that first byte can indicate a large response.",
+    "curl -sS -o /dev/null -w 'status=%{http_code} first=%{time_starttransfer} total=%{time_total}\\n' http://127.0.0.1:8080/healthz",
+    "Run the local Java server first. Expect status 200. Curl reports times in seconds. If first is 0.020 and total is 0.025, the remaining transfer took about 5 milliseconds.",
+    "Compare five requests to /healthz with five to the local homepage. Sort each group by total time and report the middle value. Explain why one request is insufficient.",
+    ["What is the gap between 0.100 and 0.135 seconds?", ["135 ms", "35 ms", "0.35 ms"], 1, "Subtract first from total and multiply by 1000."]),
 ]

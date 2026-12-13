@@ -19,6 +19,13 @@ export const web = [
     'Clicking the label focuses the field. The required email input reports invalid empty or malformed values.',
     'Add a required name field. Submit with keyboard only and check that both fields have visible labels.',
     ['Which attributes connect this label to its input?', ['for and id', 'name and type', 'class and id'], 0, 'The label’s for value matches the input’s unique id.']),
+  lesson("focus",
+    "Make Keyboard Focus Visible",
+    "Tab through a page without a mouse. Each interactive element should show where your next action will happen. Use a native link for navigation and a button for an action.",
+    "<style>\n  :focus-visible { outline: 3px solid #153dcc; outline-offset: 4px; }\n</style>\n<a href=\"#plan\">Go to plan</a>\n<details id=\"plan\">\n  <summary>Study plan</summary>\n  <p>Practice for 20 minutes.</p>\n</details>",
+    "Save this as an HTML file and open it. Tab to the link and then the summary. Space opens the study plan. Shift+Tab moves back. The outline sits outside the focused element without changing the layout.",
+    "Add a second summary inside another details element. Open both using the keyboard. Test again at 200% zoom and make sure no focus ring is clipped.",
+    ["Which key moves focus to the previous control?", ["Space", "Shift+Tab", "Escape"], 1, "Shift+Tab reverses the usual sequential focus order."]),
 ]
 
 export const javascript = [
@@ -40,6 +47,13 @@ export const javascript = [
     'On the CodeKarke server the promise resolves to an object with status ok. A non-success HTTP response throws before JSON parsing.',
     'Use try/catch around a call and render a different message for success and failure.',
     ['Does fetch reject automatically on an HTTP 404?', ['Yes', 'Only with JSON', 'No'], 2, 'Check the response status yourself. Network failures can reject the promise.']),
+  lesson("totals",
+    "Calculate Totals with reduce",
+    "A shopping cart needs one total from a list of items. Store prices in whole cents so that adding fractional currency does not introduce rounding errors.",
+    "const cartTotal = items => items.reduce(\n  (sum, item) => sum + item.cents * item.count, 0\n)\nconst cart = [{ cents: 125, count: 2 }, { cents: 80, count: 1 }]\nconsole.log(cartTotal(cart))\nconsole.log(cartTotal([]))",
+    "Run in a JavaScript console. The accumulator starts at 0, becomes 250, then 330. The empty list returns the initial value of 0.",
+    "Add a third item worth 50 cents with a quantity of three. Check that you get 480. Reject a negative count and test that case separately.",
+    ["What does the initial 0 do for an empty cart?", ["Skips the first item", "Converts cents to dollars", "Supplies the result when no items exist"], 2, "There are no calls to the reducer for an empty list."]),
 ]
 
 export const python = [
@@ -61,4 +75,11 @@ export const python = [
     'Create study-sessions.csv with a minutes header and one integer per line before running. DictReader exposes columns by header name.',
     'Add a topic column, group by topic and show a friendly error for a nonnumeric minutes value.',
     ['Which field name does the program require?', ['hours', 'time', 'minutes'], 2, 'The lookup row["minutes"] requires that header.']),
+  lesson("tests",
+    "Test Edge Cases with unittest",
+    "Separate a calculation from file input so you can check it with small examples. Write one test for the normal case and another for invalid data.",
+    "import unittest\n\ndef average(scores):\n    if not scores:\n        raise ValueError(\"No scores\")\n    return sum(scores) / len(scores)\n\nclass Scores(unittest.TestCase):\n    def test_average(self):\n        self.assertEqual(average([3, 4]), 3.5)\n\n    def test_empty(self):\n        with self.assertRaises(ValueError):\n            average([])\n\nif __name__ == \"__main__\":\n    unittest.main()",
+    "Save this file as test_scores.py and run python3 test_scores.py. Two tests pass. Integer division with // would produce 3 and fail the first test.",
+    "Test a single zero score and a list with repeated values. Explain why an empty list should be handled separately from a list containing zero.",
+    ["What if average([]) returns zero?", ["The second test fails", "Both tests pass", "The test is skipped"], 0, "assertRaises expects the specified exception during the block."]),
 ]

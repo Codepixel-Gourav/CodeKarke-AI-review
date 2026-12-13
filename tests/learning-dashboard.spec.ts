@@ -14,7 +14,7 @@ test('resumes lessons and projects from saved learning progress', async ({ page 
   await page.getByRole('navigation', { name: 'Footer navigation' }).getByRole('link', { name: 'My learning' }).click()
   await expect(page).toHaveURL('./#/learning')
   await expect(page.getByRole('heading', { name: 'My learning', exact: true })).toBeFocused()
-  await expect(page.getByText('9 of 48', { exact: true })).toBeVisible()
+  await expect(page.getByText('9 of 54', { exact: true })).toBeVisible()
   await expect(page.getByText('1 of 10', { exact: true })).toBeVisible()
 
   const java = page.getByRole('article', { name: 'Core Java' })
@@ -30,7 +30,7 @@ test('resumes lessons and projects from saved learning progress', async ({ page 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 
   await page.reload()
-  await expect(page.getByText('9 of 48', { exact: true })).toBeVisible()
+  await expect(page.getByText('9 of 54', { exact: true })).toBeVisible()
   await java.getByRole('link', { name: 'Loops', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Loops', exact: true })).toBeVisible()
 })
