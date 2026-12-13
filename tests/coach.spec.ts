@@ -1,0 +1,41 @@
+import { test, expect } from '@playwright/test'
+
+test('coach uses progress and validates generated questions before displaying them', async ({page})=>{
+  await page.addInitScript(()=>{
+    localStorage.setItem('codekarke.core-java.progress.v1',JSON.stringify({completed:['introduction','variables'],scores:{variables:0}}))
+  })
+  await page.goto('./#/coach')
+  await expect(page.locator('a[href="#/core-java/variables"]')).toBeVisible()
+  await expect(page.locator('a[href="#/core-java/introduction"]')).toHaveCount(0)
+  await page.route('**/api/tutor',route=>route.fulfill({json:{text:'invalid'}}))
+  await page.getByText('Generate AI quiz').click()
+  await expect(page.getByText(/AI quiz unavailable/)).toBeVisible()
+  await page.route('**/api/tutor',route=>route.fulfill({json:{text:JSON.stringify({
+    question:'Select an integer literal',choices:['7','false','null','true'],correct:0,explanation:'Whole number'
+  })}}))
+  await page.getByText('Generate AI quiz').click()
+  await page.getByRole('button',{name:'7',exact:true}).click()
+  await expect(page.getByText('Correct! Whole number')).toBeVisible()
+  await page.getByText('हिन्दी').click()
+  await expect(page.getByText('आपकी पढ़ाई का रास्ता')).toBeVisible()
+})
+
+test('browser runner submits outputs and awards XP once',async ({page,baseURL})=>{
+  test.skip(!baseURL?.includes(':4175'),'Requires Spring Boot')
+  test.setTimeout(90000)
+  const response = await page.request.post('/api/account/signup',{
+    headers:{'X-Student':'guest'},data:{username:'coach_'+Date.now(),password:'test-only-password'},
+  })
+  expect(response.ok()).toBeTruthy()
+  await page.goto('./#/coach')
+  const submit=page.getByRole('button',{name:'Submit solution'})
+  await submit.click()
+  await expect(page.getByText(/Check empty arrays/)).toBeVisible({timeout:15000})
+  await page.getByLabel('JavaScript solution').fill('function solve(a){return a.reduce((s,v)=>s+Math.max(0,v),0)}')
+  await submit.click()
+  await expect(page.getByText('15 / 15 passed · Accepted')).toBeVisible({timeout:15000})
+  await submit.click()
+  await expect(submit).toBeEnabled({timeout:15000})
+  await page.reload()
+  await expect(page.getByText('25 XP · 1 day streak')).toBeVisible()
+})

@@ -48,3 +48,7 @@ create table if not exists awards (
 alter table learners add column if not exists google_subject varchar(255);
 create unique index if not exists google_identity on learners(google_subject);
 alter table learners add column if not exists verified_email varchar(254);
+create table if not exists solved_tasks (
+ learner uuid references learners(id), task varchar(32), solved_on date not null,
+ primary key(learner,task)
+);

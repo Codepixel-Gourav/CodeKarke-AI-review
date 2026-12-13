@@ -11,3 +11,7 @@
 .practice p {margin:.75rem 0;white-space:pre-wrap}
 .practice article {margin-top:1rem;border-top:1px solid var(--border);padding-top:1rem}
 .practice a {color:var(--primary);font-weight:700;text-decoration:underline}
+.coach-options {display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+.coach-options label {min-width:0}
+.coach-options select {max-width:100%;background:var(--tint);border-radius:8px;padding:.5rem}
+.practice .coach-code {background:var(--editor);color:white;font:1rem/1.6 monospace;tab-size:2}

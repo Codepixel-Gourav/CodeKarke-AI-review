@@ -132,6 +132,7 @@ export default function Practice({hash}:{hash:string}) {
   return <main className="practice"><a href="#/learning">← My learning</a>
     {hash.startsWith('#/verify/') ? <Verify token={hash.slice(9)} /> : <>
       <h1>Practice & careers</h1>
+      <p><a href="#/coach">Learning coach · Roadmap, coding judge and XP</a></p>
       {student ? <Contest student={student}/> : <p>Sign in from My learning on the Java server to join challenges and discussion.</p>}
       <Career />
     </>}

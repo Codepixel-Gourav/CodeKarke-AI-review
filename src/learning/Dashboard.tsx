@@ -63,6 +63,7 @@ export default function Dashboard() {
         <p className="learning-intro">Resume a lesson, practice with the AI Tutor, or finish a course project.</p>
         <a className="learning-back" href="#/lab">Open code playground</a>
         <Account />
+        <p><a className="learning-back" href="#/coach">Learning coach · Roadmap, coding judge and XP</a></p>
         <a className="hero-button primary-button" href="#/practice">Daily challenge · Discussion · Career tools</a>
         <dl className="learning-totals">
           <div><dt><BookOpen size={18} aria-hidden="true" /> Lessons completed</dt><dd>{completed} of {available}</dd></div>
