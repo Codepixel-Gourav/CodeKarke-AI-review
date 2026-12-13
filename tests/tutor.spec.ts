@@ -4,7 +4,7 @@ test('teaches a selected lesson, keeps follow-up context and clears a session', 
   const calls: Array<{ topic: string; messages: { role: string; content: string }[] }> = []
   await page.route('**/api/tutor', async (route) => {
     if (route.request().method() === 'GET') {
-      await route.fulfill({ json: { available: true } })
+      await route.fulfill({ json: { available: true, provider: 'Groq' } })
       return
     }
     calls.push(route.request().postDataJSON())
@@ -17,6 +17,7 @@ test('teaches a selected lesson, keeps follow-up context and clears a session', 
   await page.getByRole('link', { name: 'Learn with AI Tutor' }).click()
   await expect(page.getByRole('heading', { name: 'AI Tutor', exact: true })).toBeFocused()
   await expect(page.getByRole('heading', { name: 'Loops', exact: true })).toBeVisible()
+  await expect(page.getByText(/sent to Groq/)).toBeVisible()
   await page.getByRole('button', { name: 'Teach me from the basics' }).click()
   await expect(page.getByRole('log')).toContainText('What controls when it stops?')
   await page.getByLabel('Your question or answer').fill('The condition.')

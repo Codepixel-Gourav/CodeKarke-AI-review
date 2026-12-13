@@ -11,6 +11,8 @@ services:
       - /tmp
     environment:
       ADMIN_LEARNER_ID: ${ADMIN_LEARNER_ID:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
       SECURE_COOKIES: ${SECURE_COOKIES:-true}

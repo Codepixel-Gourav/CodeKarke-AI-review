@@ -28,6 +28,7 @@ export default function Tutor({ hash }: { hash: string }) {
   const params = new URLSearchParams(hash.split('?')[1])
   const course = catalog.find(({ id }) => id === params.get('course')) ?? catalog[0]
   const lesson = course.lessons.find(({ id }) => id === params.get('lesson')) ?? course.lessons[0]
+  const [provider, setProvider] = useState("OpenAI")
   const [available, setAvailable] = useState<boolean | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
@@ -42,7 +43,12 @@ export default function Tutor({ hash }: { hash: string }) {
     window.scrollTo(0, 0)
     const controller = new AbortController()
     fetch('/api/tutor', { signal: controller.signal })
-      .then(async (response) => response.ok && (await response.json()).available === true)
+      .then(async (response) => {
+        if (!response.ok) return false
+        const status = await response.json()
+        setProvider(status.provider === 'Groq' ? 'Groq' : 'OpenAI')
+        return status.available === true
+      })
       .then(setAvailable)
       .catch(() => { if (!controller.signal.aborted) setAvailable(false) })
 
@@ -123,7 +129,7 @@ export default function Tutor({ hash }: { hash: string }) {
             {available === null && <p role="status">Checking tutor availability…</p>}
             {available === false && <p role="status">Live tutor is offline on this host. You can still open and work through the lesson.</p>}
             {available === false && <Practice lesson={lesson} />}
-            {available && <p id="tutor-privacy">The selected topic and recent messages are sent to OpenAI when you submit. Leave out credentials and personal data.</p>}
+            {available && <p id="tutor-privacy">The selected topic and recent messages are sent to {provider} when you submit. Leave out credentials and personal data.</p>}
             {available && messages.length === 0 && (
               <div className="tutor-starters">
                 {starters.map((starter) => <button className="hero-button outline-button" key={starter} type="button"

@@ -22,7 +22,7 @@ class TutorController {
     private static final int MAX_BODY_BYTES = 192_000;
     private static final Set<String> LOOPBACK = Set.of("localhost", "127.0.0.1", "::1", "[::1]", "0:0:0:0:0:0:0:1");
     private final ObjectMapper json;
-    private final OpenAiTutorClient tutor;
+    private final TutorClient tutor;
     private final boolean localTutorEnabled;
     @org.springframework.beans.factory.annotation.Autowired(required=false)
     private TutorAccess accounts;
@@ -30,7 +30,7 @@ class TutorController {
     private long windowStart;
     private int requestCount;
 
-    TutorController(ObjectMapper json, OpenAiTutorClient tutor,
+    TutorController(ObjectMapper json, TutorClient tutor,
                     @Value("${codekarke.tutor.local-enabled:true}") boolean localTutorEnabled) {
         this.json = json;
         this.tutor = tutor;
@@ -43,9 +43,9 @@ class TutorController {
     }
 
     @GetMapping("/api/tutor")
-    ResponseEntity<Map<String, Boolean>> availability(HttpServletRequest request) {
+    ResponseEntity<Map<String, Object>> availability(HttpServletRequest request) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(Map.of("available", tutorPermitted(request) && tutor.isAvailable()));
+                .body(Map.of("available", tutorPermitted(request) && tutor.isAvailable(), "provider", tutor.provider()));
     }
 
     @PostMapping(path = "/api/tutor", consumes = MediaType.APPLICATION_JSON_VALUE)

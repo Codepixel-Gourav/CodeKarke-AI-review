@@ -42,12 +42,12 @@ class TutorControllerTest {
         }
     }
 
-    static class TestTutor extends OpenAiTutorClient {
+    static class TestTutor extends TutorClient {
         boolean available;
         int calls;
 
         TestTutor(ObjectMapper mapper) {
-            super(mapper, "", "test-model");
+            super(mapper, "", "test-model", "", "");
         }
 
         @Override

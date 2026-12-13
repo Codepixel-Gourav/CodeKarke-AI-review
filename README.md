@@ -46,7 +46,9 @@ The backend is a Spring Boot 4 Maven project. Use JDK 17 or newer.
 2. Set the Project SDK to JDK 17 or newer and run `CodeKarkeApplication` from `backend/src/main/java/com/codekarke/learning`. The backend listens on `http://127.0.0.1:8080`.
 3. In a terminal at the repository root, run `npm ci` and `npm run dev`. Open the URL printed by Vite. Vite forwards tutor API requests to Spring Boot.
 
-Set `OPENAI_API_KEY` in the IntelliJ run configuration or as a server environment secret to enable real AI responses. Optionally set `OPENAI_MODEL` to choose a different model. The application sends the selected topic and up to nine recent tutor messages to the OpenAI Responses API on submit with `store: false`. It keeps conversation history in the current page. The lesson library and capstones work without an API key. When live tutoring is unavailable, guided practice uses the selected lesson’s worked example, quiz feedback and assignment.
+Set `GROQ_API_KEY` in your server environment, or copy `.env.example` to `.env` in the working directory where you start Spring Boot. For Docker Compose, keep the ignored `.env` beside compose.yaml. Restart the backend after changing the key. Never use a VITE-prefixed variable for a provider secret.
+
+Groq uses the Chat Completions endpoint with `GROQ_MODEL=openai/gpt-oss-20b` by default. If the Groq key is absent, `OPENAI_API_KEY` and optional `OPENAI_MODEL` enable the OpenAI Responses API. A configured Groq key takes precedence. A failed request is never forwarded to another provider. The tutor displays the provider before sending the selected topic and up to nine recent messages. It keeps conversation history in the current page. The lesson library and capstones work without an API key. When live tutoring is unavailable, guided practice uses the selected lesson’s worked example, quiz feedback and assignment.
 
 ## Build and run the full application
 

@@ -1,6 +1,6 @@
 # Production readiness
 
-CodeKarke AI serves its built course library from Spring Boot. GitHub Pages can also serve the static learning experience. Live tutor development requires the Spring Boot API and an OpenAI key in the server environment. Local development limits tutoring to loopback. Always run a shared server with `SPRING_PROFILES_ACTIVE=production`. This requires a valid student session, a tutor grant and a configured server key. Leave the key unset to keep live responses off. Use HTTPS and preserve the original Host header. Do not proxy public traffic to the development profile.
+CodeKarke AI serves its built course library from Spring Boot. GitHub Pages can also serve the static learning experience. Live tutor development requires the Spring Boot API and a Groq or OpenAI key in the server environment. Local development limits tutoring to loopback. Always run a shared server with `SPRING_PROFILES_ACTIVE=production`. This requires a valid student session, a tutor grant and a configured server key. Leave the key unset to keep live responses off. Use HTTPS and preserve the original Host header. Do not proxy public traffic to the development profile.
 
 ## Administrator setup
 
