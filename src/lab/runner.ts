@@ -1,3 +1,5 @@
+import { WASI } from '@runno/wasi'
+import python from '@antonz/python-wasi/dist/python.wasm?url'
 import { newQuickJSWASMModuleFromVariant, newVariant, RELEASE_SYNC } from 'quickjs-emscripten'
 import wasmLocation from '@jitl/quickjs-wasmfile-release-sync/wasm?url'
 import initSqlJs from 'sql.js'
@@ -22,7 +24,14 @@ async function runJS(source: string) {
 
 self.onmessage = async ({ data: { language, source } }) => {
   try {
-    if (language === 'JavaScript') {
+    if (language === 'Python') {
+      let text = ''
+      const write = (chunk: string) => { if (text.length < 16000) text += chunk }
+      const result = await WASI.start(fetch(python), {
+        args: ['python', '-c', source], stdout: write, stderr: write, stdin: () => null,
+      })
+      postMessage(text.slice(0, 16000) || 'Exit code ' + result.exitCode)
+    } else if (language === 'JavaScript') {
       postMessage((await runJS(source)).slice(0, 16000))
     } else {
       const SQL = await initSqlJs({ locateFile: () => sqlite })

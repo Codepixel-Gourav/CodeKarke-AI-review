@@ -36,6 +36,9 @@ class ResponseHeaders extends OncePerRequestFilter {
         response.setHeader("Content-Security-Policy",
                 "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
         var path = request.getServletPath();
+        // TeaVM generates JavaScript bindings inside its dedicated compiler worker.
+        if (path.equals("/java-runtime/worker-java.js"))
+            response.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'self'");
         if (path.startsWith("/api/account")) response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         if (path.equals("/") || path.equals("/index.html")) {
             response.setHeader(HttpHeaders.CACHE_CONTROL, "no-cache");

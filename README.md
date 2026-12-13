@@ -75,6 +75,6 @@ Use HTTPS and secure session cookies for a hosted server. Sessions expire on ser
 
 ## Practice, recognition and administration
 
-Open **Code playground** from Practice or My learning to run JavaScript with QuickJS or SQL with SQLite in an isolated browser worker. Each run uses a fresh environment. Java, Python and Spring Boot assignments still run locally. After completing every lesson and project milestone, open the certificate in My learning to print it or save a PDF. Certificates are self-reported.
+Open **Code playground** from Practice or My learning to run Java (javac and TeaVM), Python 3.12 (WASI), JavaScript or SQLite in a fresh browser worker. Java needs a modern WasmGC browser and a Main class. Use a local development environment for Spring Boot, full JVM libraries and external Python packages. After completing every lesson and project milestone, open the certificate in My learning to print it or save a PDF. Certificates are self-reported.
 
 Signed-in students can opt into the leaderboard. See [administrator setup](docs/production.md#administrator-setup) for study notes, student access and hosted tutor limits.

@@ -13,3 +13,13 @@ test('runs JavaScript and SQL in fresh browser workers', async ({ page }) => {
   await run.click()
   await expect(output).toContainText('Practice')
 })
+
+for (const language of ['Python', 'Java']) {
+  test('runs ' + language + ' in the browser', async ({ page }) => {
+    test.setTimeout(70000)
+    await page.goto('./#/lab')
+    await page.getByRole('button', { name: language, exact: true }).click()
+    await page.getByRole('button', { name: 'Run code' }).click()
+    await expect(page.getByRole('status')).toContainText('Total 50', { timeout: 50000 })
+  })
+}

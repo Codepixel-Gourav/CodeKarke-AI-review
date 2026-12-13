@@ -16,3 +16,4 @@ backend/target/
 .attach_pid*
 /data/
 /backend/data/
+/.runtime-assets/
