@@ -1,3 +1,4 @@
+import { Reminders } from './Reminders'
 import { useContext, useEffect, useState } from 'react'
 import { Student } from '../account/Session'
 import { account } from '../account/client'
@@ -217,6 +218,48 @@ function Judge({id,hindi}:{id?:string,hindi:boolean}) {
   </section>
 }
 
+const paths = [
+  {title:'Java backend developer',tracks:['core-java','sql','spring-boot','git'],project:'Build a REST API with a SQL database and test its error responses.'},
+  {title:'Frontend developer',tracks:['web','javascript','git'],project:'Build an accessible search interface with keyboard navigation and loading states.'},
+  {title:'Data analyst',tracks:['python','sql'],project:'Clean a sales dataset and compare monthly totals with SQL and Python.'},
+  {title:'Infrastructure support',tracks:['linux','networking','git'],project:'Document a local service setup and a repeatable health check.'},
+]
+
+function CareerGuide({goal,hindi}:{goal:string,hindi:boolean}) {
+  const [reply,setReply]=useState('')
+  const [busy,setBusy]=useState(false)
+  const progress=catalog.map(c=>({id:c.id,title:c.title,count:readCourseProgress(c).completed.length,total:c.lessons.length}))
+  const ranked=paths.map(path=>{
+    const tracks=progress.filter(c=>path.tracks.includes(c.id))
+    const count=tracks.reduce((n,c)=>n+c.count,0)
+    const total=tracks.reduce((n,c)=>n+c.total,0)
+    return {...path,tracks,count,total,coverage:count/total}
+  }).sort((a,b)=>b.coverage-a.coverage)
+  async function recommend() {
+    setBusy(true)
+    try {
+      const summary=progress.filter(c=>c.count).map(c=>c.title+' '+c.count+'/'+c.total).join(', ')
+      setReply(await ask('IT career coaching','Suggest two entry-level IT roles in '+(hindi?'Hindi':'English')+
+        '. Treat course completion as self-reported, not professional experience. Compare skill gaps, suggest one portfolio project and one next action per role. No hiring promises. Goal: '+
+        goal+'. Completed lesson counts: '+(summary||'none yet')))
+    } catch {setReply('AI unavailable. Use the course and project suggestions above.')}
+    finally {setBusy(false)}
+  }
+  return <section>
+    <h2>{hindi?'करियर के विकल्प':'Career paths'}</h2>
+    <p>{hindi?'आपके पूरे किए गए पाठों के आधार पर सुझाव।':'Ordered by the share of relevant lessons completed. This measures study progress, not job readiness.'}</p>
+    {ranked.map(path=><details key={path.title}>
+      <summary>{path.title} · {path.count}/{path.total}</summary>
+      <p>{path.project}</p>
+      {path.tracks.map(c=><p key={c.id}><a href={'#/'+c.id}>{c.title}</a> · {c.count}/{c.total}</p>)}
+    </details>)}
+    <p>AI suggestions send your saved profile goal and completed lesson counts to the configured tutor provider.</p>
+    <button disabled={busy} onClick={()=>void recommend()}>{hindi?'AI करियर सलाह':'Get AI career suggestions'}</button>
+    <p role="status">{busy?'Working…':reply}</p>
+    <a href="#/hub">Explore classes, jobs and internships</a>
+  </section>
+}
+
 export default function Coach() {
   const student = useContext(Student)?.snapshot.profile
   const [hindi,setHindi] = useState(false)
@@ -226,5 +269,7 @@ export default function Coach() {
     <button aria-pressed={hindi} onClick={()=>setHindi(!hindi)}>{hindi?'English':'हिन्दी'}</button>
     <Roadmap goal={student?.goal??''} hindi={hindi}/>
     <Judge id={student?.id} hindi={hindi}/>
+    <CareerGuide goal={student?.goal??''} hindi={hindi}/>
+    <Reminders hindi={hindi}/>
   </main>
 }

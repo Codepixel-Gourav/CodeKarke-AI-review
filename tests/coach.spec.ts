@@ -52,3 +52,28 @@ test('server sandbox grades hidden cases and awards XP once',async ({page,baseUR
   await page.getByRole("combobox",{name:/Exercise/}).selectOption("water")
   await expect(page.getByText(/trapped rainwater/)).toBeVisible()
 })
+
+test('career guidance sends only on request and calendar reminders download locally', async ({page})=>{
+  let calls=0
+  await page.route('**/api/tutor',route=>{
+    calls++
+    return route.fulfill({json:{text:'Build a small portfolio API.'}})
+  })
+  await page.goto('./#/coach')
+  await page.getByText(/^Java backend developer ·/).click()
+  await expect(page.getByText(/Build a REST API with a SQL database/)).toBeVisible()
+  expect(calls).toBe(0)
+  await page.getByText('Get AI career suggestions').click()
+  await expect(page.getByText('Build a small portfolio API.')).toBeVisible()
+  await page.getByLabel('Study time').fill('09:45')
+  const pending=page.waitForEvent('download')
+  await page.getByText('Download calendar file').click()
+  const file=await pending
+  expect(file.suggestedFilename()).toBe('codekarke-study.ics')
+  let data=''
+  for await (const chunk of await file.createReadStream()) data+=chunk.toString()
+  expect(data).toContain('T094500')
+  expect(data).toContain('RRULE:FREQ=DAILY;COUNT=30')
+  expect(data).toContain('TRIGGER:-PT5M')
+  expect(calls).toBe(1)
+})

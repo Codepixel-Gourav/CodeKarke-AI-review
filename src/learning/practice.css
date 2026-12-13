@@ -21,3 +21,5 @@
 .weekly>div>div {text-align:center;font-size:clamp(.625rem,2.4vw,.875rem);font-variant-numeric:tabular-nums}
 .weekly span {display:block;width:65%;background:var(--secondary);margin:.25rem auto;border-radius:6px 6px 0 0}
 .weekly>div>div:last-child span {background:#c24c1b}
+.practice details {padding:.875rem 0;border-top:1px solid var(--border)}
+.practice summary {font-weight:650;color:var(--primary);cursor:pointer}

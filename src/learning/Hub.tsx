@@ -13,6 +13,19 @@ function localTime(time?: number) {
   return new Date(time-new Date(time).getTimezoneOffset()*60000).toISOString().slice(0,16)
 }
 
+function LecturePlayer({url}:{url:string}) {
+  const [open,setOpen]=useState(false)
+  const [failed,setFailed]=useState(false)
+  const source=new URL(url)
+  if (!/\.(mp4|webm)$/i.test(source.pathname)) return null
+  return <div>
+    <button onClick={()=>setOpen(!open)}>{open?'Close player':'Play here · '+source.hostname}</button>
+    {open && <video aria-label="Lecture video" controls playsInline preload="none" style={{width:'100%'}} src={url}
+      onError={()=>setFailed(true)} onPlaying={()=>setFailed(false)} />}
+    {open && failed && <p role="alert">Playback unavailable. Try the external lecture link.</p>}
+  </div>
+}
+
 function Listings({student}:{student:string}) {
   const [board,setBoard] = useState<Board>()
   const [filter,setFilter] = useState('All')
@@ -82,6 +95,7 @@ function Listings({student}:{student:string}) {
         <h2>{e.title}</h2>
         {e.eventTime && <p>{new Date(e.eventTime).toLocaleString()} · Local time</p>}
         <p>{e.summary}</p>
+        {e.link && e.category==='Lecture' && <LecturePlayer key={e.link} url={e.link}/>}
         {e.link?<p><a href={e.link} target="_blank" rel="noopener noreferrer">{e.category==='Lecture'?'Watch lecture':e.category==='Live class'?'Open classroom':'Apply'} ↗ {new URL(e.link).hostname}</a></p>:<p>Premium trial required. Contact your instructor.</p>}
         <button disabled={busy} onClick={()=>void run(saved?'unsave':'save',{id:e.id})}>{saved?'Remove bookmark':'Bookmark'}</button>
         {editable && <>
