@@ -1,3 +1,4 @@
+import { active } from "../account/storage"
 import { Account } from '../account/Account'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ClipboardList, MessageCircle } from 'lucide-react'
@@ -59,6 +60,7 @@ export default function Dashboard() {
       <main className="container-shell learning-main">
         <h1 ref={title} tabIndex={-1}>My learning</h1>
         <p className="learning-intro">Resume a lesson, practice with the AI Tutor, or finish a course project.</p>
+        <Account />
         <dl className="learning-totals">
           <div><dt><BookOpen size={18} aria-hidden="true" /> Lessons completed</dt><dd>{completed} of {available}</dd></div>
           <div><dt><ClipboardList size={18} aria-hidden="true" /> Quizzes attempted</dt><dd>{quizzes}</dd></div>
@@ -86,8 +88,7 @@ export default function Dashboard() {
             </article>
           ))}
         </div>
-        <p className="learning-storage">Progress is saved in this browser.</p>
-        <Account />
+        <p className="learning-storage">{active ? "Progress syncs with your account." : "Progress is saved in this browser."}</p>
       </main>
     </div>
   )

@@ -1,3 +1,4 @@
+import { progressStorage } from '../account/storage'
 import { useState } from 'react'
 import type { CourseDefinition } from './catalog'
 import { projectStorageKey, readProjectProgress } from './project-progress'
@@ -17,7 +18,7 @@ export function Project({ course, completedLessons }: {
     const next = checked.includes(id) ? checked.filter((item) => item !== id) : [...checked, id]
     setChecked(next)
     try {
-      localStorage.setItem(projectStorageKey(course.id), JSON.stringify(next))
+      progressStorage().setItem(projectStorageKey(course.id), JSON.stringify(next))
       setStorageError(false)
     } catch {
       setStorageError(true)

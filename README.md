@@ -64,3 +64,15 @@ Run `npm run test:server` for the Java API tests. Run `npm run test:server:brows
 ## Course library and publishing
 
 Open **Browse all courses** on the homepage to search the published library. Maintain new lessons in a module under `src/courses/` and keep unpublished material outside the registered catalog. Register a course and its learning level and category in `src/courses/catalog.ts`, and define the capstone in `src/courses/projects.ts`. Keep existing course, lesson and milestone IDs stable so learner progress stays linked to the right content. Run `npm test` for publication integrity and browser checks before publishing. See [production readiness](docs/production.md) for the current launch gates.
+
+## Student accounts and PostgreSQL sync
+
+Guest study works without configuration. To enable accounts in **My learning** use a Supabase project.
+
+1. Apply `supabase/migrations/202612130001_progress.sql` in the project's SQL editor before enabling sign-in. The migration requires Supabase Auth and enforces per-student row access.
+2. Enable email authentication and email confirmation. Set a minimum password length of 12 in Auth settings. Add your app's exact origins and paths (including the Pages subdirectory if used) to the redirect allowlist. Test confirmation and recovery in the same browser that initiated them.
+3. Copy `.env.example` to `.env.local`. Supply the project URL and **publishable** key. Never put a service role key, database password or OAuth secret in Vite variables. Restart Vite or rebuild before packaging the server. For hosted builds supply the same variables at build time.
+4. Optionally configure Google in Supabase Auth, then set `VITE_GOOGLE_LOGIN=true`. Configure production SMTP and test delivery before inviting learners.
+5. Open My learning to create an account. Guest data stays on this browser. Signed-in progress loads on sign-in or reload and saves lesson completion, latest topic, scores and project milestones by course. Let saves finish before closing. Concurrent edits to the same record trigger a warning. Reload to see the saved version. Offline changes are not queued across reloads.
+
+Run `npx playwright test -c playwright.account.config.ts` with Chromium installed to test the account flow against simulated responses. Verify actual email, Google login and a second device separately in staging. Student login does not grant access to the paid tutor.

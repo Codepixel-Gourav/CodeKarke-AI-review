@@ -17,8 +17,8 @@ The current release mechanism is Git and CI. The catalog is maintained in source
 
 ## Live launch gates
 
-- Keep the course library public. Select an OpenID Connect identity provider and require sign-in for synced progress and the paid tutor API before opening it publicly. The current per-process limit protects one instance and does not enforce per-account or deployment-wide quotas.
-- Implement an authenticated learner progress service, provision a managed database and test backup restoration. Progress currently lives in browser storage.
+- Keep the course library public. Configure Supabase Auth for synced progress and verify access tokens on the server before opening the paid tutor API publicly. The current per-process limit protects one instance and does not enforce per-account or deployment-wide quotas.
+- Provision Supabase using the README, verify account sync across devices and test backup restoration. Guest progress lives in browser storage.
 - Configure HTTPS ingress, request limits, provider spending alerts, and health-based rollouts. Use `/healthz` to confirm the Spring Boot listener and synthetic checks to verify real learner flows.
 - Set traffic and latency targets and run a staging load test against the intended infrastructure. Measure frontend response latency separately from model latency. Confirm that tutor failures leave lessons and projects available.
 - Define an on-call owner, alert routing, rollback procedure and data retention terms before enabling the production tutor. Do not record raw learner messages in operational logs.

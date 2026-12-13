@@ -39,6 +39,9 @@ jobs:
       - name: Run browser tests
         run: npm test
 
+      - name: Verify student accounts with a simulated provider
+        run: npx playwright test -c playwright.account.config.ts
+
       - name: Check TypeScript and build for production
         run: npm run build
 

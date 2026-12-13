@@ -1,3 +1,4 @@
+import { progressStorage } from '../account/storage'
 import { useEffect, useState } from 'react'
 import type { CourseDefinition } from '../courses/catalog'
 
@@ -17,7 +18,7 @@ export function progressPercentage(completed: number, total: number) {
 export function readCourseProgress(course: CourseDefinition): Progress {
   const isTopic = (id: unknown): id is string => course.lessons.some((lesson) => lesson.id === id)
   try {
-    const saved: Partial<Progress> | null = JSON.parse(localStorage.getItem(storageKey(course)) ?? 'null')
+    const saved: Partial<Progress> | null = JSON.parse(progressStorage().getItem(storageKey(course)) ?? 'null')
     const completed = Array.isArray(saved?.completed) ? [...new Set(saved.completed.filter(isTopic))] : []
     const scores = Object.fromEntries(course.lessons.flatMap(({ id, quiz }) => {
       const score = saved?.scores?.[id]
@@ -40,7 +41,7 @@ export function useCourseProgress(course: CourseDefinition, topicId?: string) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey(course), JSON.stringify(progress))
+      progressStorage().setItem(storageKey(course), JSON.stringify(progress))
     } catch {
       setStorageError(true)
     }
