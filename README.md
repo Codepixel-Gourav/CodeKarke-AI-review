@@ -118,3 +118,9 @@ For home-screen use on a phone, serve the app over HTTPS, then use **Add to Home
 The coach ranks four career paths by relevant lesson coverage. Open each path for a project and course links. Optional AI suggestions send your saved profile goal and completion counts to the tutor. For daily study reminders, choose a local time and import the downloaded .ics file once. It schedules 30 daily half-hour sessions with a five-minute alert. Adjust or delete the events in your calendar. Notifications depend on calendar settings.
 
 For in-app lecture playback, instructors can use a direct HTTPS .mp4 or .webm file URL. Playback loads from the external host after the learner chooses the player. Meeting links and provider watch pages open externally.
+
+### Multi-language practice and insights
+
+In **My learning → Learning coach → Coding judge**, pick JavaScript, Java, Python or SQL for any of the 106 exercises. Drafts are separate for each language and task until you leave the page. Java uses a static method in Main and the TeaVM library subset. Python uses a WASI runtime. SQL receives a fresh SQLite table named numbers with zero-based idx and integer value columns for each case. Return one integer, including zero for empty input.
+
+Java, Python and SQL run in browser workers. Only the outputs go to Spring Boot for comparison. With JUDGE_NODE configured, browser practice contributes to personal insights while XP requires a server-verified JavaScript solution. With browser-only grading, a first solve in any language earns XP once per exercise. Practice insights show per-language acceptance rates and a review queue for the most recent misses. Counts start when tracking is installed. Graded results persist per account, without storing solution text. The optional AI review button shares the selected draft with the tutor provider.

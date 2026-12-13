@@ -77,3 +77,42 @@ test('career guidance sends only on request and calendar reminders download loca
   expect(data).toContain('TRIGGER:-PT5M')
   expect(calls).toBe(1)
 })
+
+test('Java, Python and SQL practice track progress without granting server XP',async ({page,baseURL})=>{
+  test.skip(!baseURL?.includes(':4175'),'Requires packaged Spring Boot')
+  test.setTimeout(180000)
+  const api=page.request
+  const response=await api.post('/api/account/signup',{
+    headers:{'X-Student':'guest'},data:{username:'poly_'+Date.now(),password:'practice-test-password'},
+  })
+  expect(response.ok()).toBeTruthy()
+  const headers={'X-Student':(await response.json()).profile.id}
+  const call=(action:string,data:object)=>api.post('/api/account/judge/'+action,{headers,data})
+  const {token,inputs}=await (await call('start',{task:'positive',language:'SQL'})).json()
+  const outputs=inputs.map(()=>0)
+  expect((await call('grade',{token,outputs,language:'Java'})).status()).toBe(400)
+  expect((await call('grade',{token,outputs,language:'SQL'})).ok()).toBeTruthy()
+  expect((await call('grade',{token,outputs,language:'SQL'})).status()).toBe(400)
+  await page.goto('./#/coach')
+  await page.getByText(/Practice insights/).click()
+  await page.getByRole('button',{name:'Revisit exercise'}).click()
+  await expect(page.getByLabel('SQL solution')).toBeVisible()
+  const cases={
+    SQL:'SELECT COALESCE(SUM(value),0) FROM numbers WHERE value > 0',
+    Python:'def solve(values):\n    return sum(v for v in values if v>0)',
+    Java:'static int solve(int[] values) { int sum=0; for(int n:values) if(n>0) sum+=n; return sum; }',
+  }
+  for (const [lang,source] of Object.entries(cases)) {
+    await page.getByRole('button',{name:lang,exact:true}).click()
+    await page.getByLabel(lang+' solution').fill(source)
+    await page.getByRole('button',{name:'Submit solution'}).click()
+    await expect(page.getByText('15 / 15 passed · Accepted')).toBeVisible({timeout:90000})
+  }
+  await expect(page.getByText('0 XP · 0 day streak')).toBeVisible()
+  await page.getByRole('button',{name:'SQL',exact:true}).click()
+  await expect(page.getByLabel('SQL solution')).toHaveValue(cases.SQL)
+  await page.reload()
+  await page.getByText('Practice insights · 3/4 submissions passed').click()
+  await expect(page.getByText('SQL · 50% accepted')).toBeVisible()
+  await expect(page.getByText('All your latest graded solutions passed.')).toBeVisible()
+})

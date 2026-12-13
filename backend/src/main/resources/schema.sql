@@ -66,3 +66,11 @@ create table if not exists saved_listings (
  listing uuid references listings(id) on delete cascade,
  primary key(learner,listing)
 );
+create table if not exists practice_results (
+ learner uuid not null references learners(id) on delete cascade,
+ task varchar(32) not null, lang varchar(16) not null,
+ submissions integer not null, accepted integer not null,
+ best integer not null, last_score integer not null,
+ practiced_on date not null,
+ primary key(learner,task,lang)
+);

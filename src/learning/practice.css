@@ -23,3 +23,6 @@
 .weekly>div>div:last-child span {background:#c24c1b}
 .practice details {padding:.875rem 0;border-top:1px solid var(--border)}
 .practice summary {font-weight:650;color:var(--primary);cursor:pointer}
+.practice-stats progress {display:block;width:100%;height:.75rem;accent-color:var(--secondary);margin:.5rem 0}
+.practice-stats h3 {font-weight:700;margin-top:1.25rem}
+.practice-stats article {padding-bottom:.5rem}

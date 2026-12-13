@@ -28,7 +28,7 @@ async function runJS(source: string) {
   return output || (vm.typeof(result.value) === 'undefined' ? 'Finished without output.' : vm.getString(result.value))
 }
 
-self.onmessage = async ({ data: { language, source } }) => {
+self.onmessage = async ({ data: { language, source, inputs } }) => {
   try {
     if (language === 'Python') {
       let text = ''
@@ -41,6 +41,20 @@ self.onmessage = async ({ data: { language, source } }) => {
       postMessage((await runJS(source)).slice(0, 16000))
     } else {
       const SQL = await initSqlJs({ locateFile: () => sqlite })
+      if (inputs) {
+        const answers = (inputs as number[][]).map(values=>{
+          const db = new SQL.Database()
+          try {
+            db.run('CREATE TABLE numbers (idx INTEGER PRIMARY KEY, value INTEGER NOT NULL)')
+            values.forEach((n,i)=>db.run('INSERT INTO numbers VALUES (?,?)',[i,n]))
+            const rows=db.exec(source)
+            if (rows.length!==1 || rows[0].values.length!==1 || rows[0].columns.length!==1 ||
+                !Number.isSafeInteger(rows[0].values[0][0])) throw Error('Expected one row containing one integer.')
+            return rows[0].values[0][0]
+          } finally { db.close() }
+        })
+        return postMessage(JSON.stringify(answers))
+      }
       const db = new SQL.Database()
       let output = ''
       for (const statement of db.iterateStatements(source)) {

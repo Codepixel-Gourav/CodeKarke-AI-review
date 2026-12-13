@@ -1,5 +1,7 @@
+import { PracticeStats, type PracticeResult } from './PracticeStats'
+import { execute, starters, languages, type Language } from './solutions'
 import { Reminders } from './Reminders'
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Student } from '../account/Session'
 import { account } from '../account/client'
 import { catalog } from '../courses/catalog'
@@ -105,7 +107,7 @@ function Roadmap({goal, hindi}:{goal:string,hindi:boolean}) {
 
 type Problem = {id:string, group:string, title:string, prompt:string, example:string}
 type Library = {tasks:Problem[], server:boolean}
-type Rewards = { xp:number, streak:number, solved:string[], weekly:Record<string,number> }
+type Rewards = { results:PracticeResult[], xp:number, streak:number, solved:string[], weekly:Record<string,number> }
 type Grade = {passed:number,total:number,rewards:Rewards}
 const fallback:Problem={id:'positive',group:'Fundamentals',title:'Positive sum',prompt:'Sum only numbers above zero.',example:'[4, -1, 2] → 6'}
 
@@ -121,27 +123,11 @@ function Weekly({weekly}:{weekly:Rewards['weekly']}) {
 }
 
 type Batch = { token:string, inputs:number[][] }
-const starter = 'function solve(values) {\n  return 0\n}'
-
-function execute(source:string, inputs:number[][]):Promise<number[]> {
-  return new Promise((resolve,reject)=>{
-    const worker = new Worker(new URL('../lab/runner.ts', import.meta.url),{type:'module'})
-    const timeout = setTimeout(()=>{worker.terminate();reject(Error('Time limit reached.'))},10000)
-    worker.onerror = ()=>{clearTimeout(timeout);worker.terminate();reject(Error('Could not start the runner.'))}
-    worker.onmessage = ({data})=>{
-      clearTimeout(timeout)
-      worker.terminate()
-      try {
-        const values = JSON.parse(data)
-        if (!Array.isArray(values) || values.length!==inputs.length || !values.every(Number.isSafeInteger)) throw Error()
-        resolve(values)
-      } catch { reject(Error('Return one integer per call and remove console logs. '+String(data).slice(0,160))) }
-    }
-    worker.postMessage({language:'JavaScript',source:source+'\n;print(JSON.stringify('+JSON.stringify(inputs)+'.map(v=>solve(v))))'})
-  })
-}
-
 function Judge({id,hindi}:{id?:string,hindi:boolean}) {
+  const [language,setLanguage]=useState<Language>('JavaScript')
+  const running=useRef<AbortController|null>(null)
+  const editor=useRef<HTMLTextAreaElement>(null)
+  useEffect(()=>()=>running.current?.abort(),[])
   const [task,setTask] = useState('positive')
   const [library,setLibrary] = useState<Library>()
   const [search,setSearch]=useState('')
@@ -156,41 +142,59 @@ function Judge({id,hindi}:{id?:string,hindi:boolean}) {
       .then(async r=>{if(r.ok) setLibrary(await r.json())}).catch(()=>{})
     if (id) account<Rewards>('/judge/rewards',{},id).then(setRewards).catch(()=>setResult('Could not load XP. Refresh to retry.'))
   },[id])
-  const code = drafts[task]??starter
+  const draftKey=language+'/'+task
+  const code=drafts[draftKey]??starters[language]
+  const server=library?.server && language==='JavaScript'
+  const solved=new Set(rewards?.results.filter(r=>r.language===language && r.accepted>0).map(r=>r.task))
+  const current=rewards?.results.find(r=>r.language===language && r.task===task)
+  function revisit(lang:Language,id:string) {
+    setSearch('')
+    setCategory('All')
+    setUnsolved(false)
+    setLanguage(lang)
+    choose(id)
+    requestAnimationFrame(()=>editor.current?.focus())
+  }
   const tasks=library?.tasks??[fallback]
   const problem=tasks.find(t=>t.id===task)??fallback
   const filtered=tasks.filter(t=>(category==='All'||category===t.group) &&
-    (!unsolved||!rewards?.solved.includes(t.id)) && (t.title+' '+t.prompt).toLowerCase().includes(search.toLowerCase().trim()))
+    (!unsolved||!solved.has(t.id)) && (t.title+' '+t.prompt).toLowerCase().includes(search.toLowerCase().trim()))
   function choose(id:string) {setTask(id);setResult('')}
   async function run(review:boolean) {
     setBusy(true)
     setResult('')
     try {
       if (review) {
-        setResult(await ask('JavaScript debugging','Review this JavaScript solution in '+(hindi?'Hindi':'English')+
+        setResult(await ask(language+' debugging','Review this '+language+' solution in '+(hindi?'Hindi':'English')+
           '. Identify a bug, give a failing input or edge case and a small fix. Discuss complexity. Task: '+problem.prompt+'\n'+code.slice(0,1150)))
       } else {
         let grade:Grade
-        if (library?.server) {
+        if (server) {
           grade=await account<Grade>('/judge/submit',{task,code},id)
         } else {
-          const batch = await account<Batch>('/judge/start',{task},id)
-          const outputs = await execute(code,batch.inputs)
-          grade=await account<Grade>('/judge/grade',{token:batch.token,outputs},id)
+          const controller=new AbortController()
+          running.current=controller
+          const batch = await account<Batch>('/judge/start',{task,language},id)
+          const outputs = await execute(language,code,batch.inputs,controller.signal)
+          grade=await account<Grade>('/judge/grade',{token:batch.token,outputs,language},id)
         }
         setRewards(grade.rewards)
         setResult(grade.passed+' / '+grade.total+' passed · '+(grade.passed===grade.total?'Accepted':'Check empty arrays, duplicates and negative numbers.'))
       }
     } catch (e) { setResult(e instanceof Error?e.message:'Try again.') }
-    finally {setBusy(false)}
+    finally {running.current=null;setBusy(false)}
   }
   return <section>
-    <h2>{hindi?'कोड अभ्यास':'Coding judge'} · JavaScript</h2>
+    <h2>{hindi?'कोड अभ्यास':'Coding judge'} · {language}</h2>
     {rewards && <article><strong>{rewards.xp} XP · {rewards.streak} day streak</strong>
-      <p>{rewards.solved.length? '🏅 First solve · ':''}{['positive','distinct','streak'].every(id=>rewards.solved.includes(id))?'🏆 Array master · ':''}{rewards.streak>=3?'🔥 Consistent · ':''}{rewards.solved.length}/{tasks.length} solved</p>
+      <p>{rewards.solved.length? '🏅 First solve · ':''}{['positive','distinct','streak'].every(id=>rewards.solved.includes(id))?'🏆 Array master · ':''}{rewards.streak>=3?'🔥 Consistent · ':''}{rewards.solved.length}/{tasks.length} XP solves</p>
       <Weekly weekly={rewards.weekly}/>
-      <small>25 XP per first solve, 10 per correct daily challenge. A first solve or daily attempt keeps your UTC streak alive.</small>
+      <PracticeStats results={rewards.results} tasks={tasks} revisit={revisit} disabled={busy}/>
+      <small>25 XP per first eligible solve, 10 per correct daily challenge. A first solve or daily attempt keeps your UTC streak alive.</small>
     </article>}
+    <nav aria-label="Solution language">{languages.map(lang=>
+      <button key={lang} disabled={busy} aria-pressed={lang===language} onClick={()=>{setLanguage(lang);setResult('')}}>{lang}</button>)}</nav>
+    {library?.server && !server && <p>Browser practice · Results count in insights. Only server-verified JavaScript solves earn XP here.</p>}
     {library && <fieldset disabled={busy}>
       <label>Search exercises<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Try median or pairs" /></label>
       <div className="coach-options">
@@ -201,20 +205,24 @@ function Judge({id,hindi}:{id?:string,hindi:boolean}) {
       </div>
       <div className="coach-options"><label>Exercise ({filtered.length}) <select value={filtered.some(t=>t.id===task)?task:''} onChange={e=>choose(e.target.value)}>
         <option disabled value="">Choose an exercise</option>
-        {filtered.map(t=><option key={t.id} value={t.id}>{rewards?.solved.includes(t.id)?'✓ ':''}{t.title}</option>)}
+        {filtered.map(t=><option key={t.id} value={t.id}>{solved.has(t.id)?'✓ ':''}{t.title}</option>)}
       </select></label></div>
       {filtered.length===0 && <p>No matches. Reset the filters to see all exercises.</p>}
     </fieldset>}
     <h3><strong>{problem.title}</strong></h3>
     <p>{problem.prompt} The array contains up to 40 integers from −10 through 10. Return 0 for an empty array.</p>
     <pre>{problem.example}</pre>
-    <textarea className="coach-code" aria-label="JavaScript solution" spellCheck={false} rows={7} disabled={busy} maxLength={1150} value={code}
-      onChange={e=>{setDrafts({...drafts,[task]:e.target.value});setResult('')}} />
+    {language==='SQL' && <p>SQLite table <code>numbers(idx, value)</code> uses zero-based indices. Return one row with one integer. Use COALESCE for empty sums.</p>}
+    {language==='Java' && <p>Write a static solve method inside Main. The first compiler download can take a minute.</p>}
+    {current && <p>Best {current.best}/15 · Latest {current.last}/15 · Attempts {current.attempts}</p>}
+    <textarea ref={editor} className="coach-code" aria-label={language+' solution'} spellCheck={false} rows={7} disabled={busy} maxLength={1150} value={code}
+      onChange={e=>{setDrafts({...drafts,[draftKey]:e.target.value});setResult('')}} />
     {!id && <p>Sign in from My learning on the Java server to submit.</p>}
     <button disabled={!id || busy || !library} onClick={()=>void run(false)}>{hindi?'जमा करें':'Submit solution'}</button>
+    {busy && running.current && <button onClick={()=>running.current?.abort()}>Cancel run</button>}
     <button disabled={busy} onClick={()=>void run(true)}>{hindi?'AI से जाँच कराएँ':'Send code for AI review'}</button>
     <p role="status">{busy?'Working…':result}</p>
-    <small>{library?.server?'Hidden tests run in the server sandbox. Submitting sends your solution to the server.':'Browser practice sends outputs for grading.'} AI review sends your code to the tutor provider. Remove secrets first.</small>
+    <small>{server?'Hidden tests run in the server sandbox. Submitting sends your solution to the server.':'Browser practice sends outputs for grading.'} AI review sends your code to the tutor provider. Remove secrets first.</small>
   </section>
 }
 
