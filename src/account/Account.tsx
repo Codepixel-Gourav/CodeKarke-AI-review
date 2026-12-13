@@ -1,83 +1,57 @@
-import { useEffect, useState } from 'react'
-import { client } from './client'
+import { useContext, useState } from 'react'
+import { account } from './client'
+import { Student } from './Session'
+import { active } from './storage'
 import './account.css'
 
-const redirectTo = location.origin + location.pathname + '#/learning'
-const labels = { login: 'Sign in', signup: 'Create account', reset: 'Send reset link', change: 'Update password' }
-
 export function Account() {
-  const [user, setUser] = useState('')
-  const [profile, setProfile] = useState({ name: '', goal: '' })
-  const [mode, setMode] = useState<keyof typeof labels>('login')
+  const session = useContext(Student)
+  const [signup, setSignup] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    const listener = client?.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user.email ?? '')
-      const metadata = session?.user.user_metadata
-      setProfile({
-        name: typeof metadata?.display_name === 'string' ? metadata.display_name : '',
-        goal: typeof metadata?.learning_goal === 'string' ? metadata.learning_goal : '',
-      })
-      if (event === 'PASSWORD_RECOVERY') setMode('change')
-      if (!session) setMode('login')
-    })
-    return () => listener?.data.subscription.unsubscribe()
-  }, [])
-  if (!client) return null
-  const auth = client.auth
-  async function run(action: () => Promise<{ error: Error | null }>, success = '') {
+  if (!session) return null
+  const user = session.snapshot.profile
+
+  async function submit(action: string, form?: HTMLFormElement) {
     setBusy(true)
     setMessage('')
     try {
-      const { error } = await action()
-      if (error) throw error
-      setMessage(success)
+      const input = form ? Object.fromEntries(new FormData(form)) : {}
+      const result = await account(action, input, user?.id)
+      if (action === '/profile') setMessage('Profile saved.')
+      else session?.change(result)
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Please try again.')
     } finally {
       setBusy(false)
     }
   }
+
   return <section className="account" aria-label="Student account">
-    {user && <><strong>{user}</strong>
-      <button disabled={busy} onClick={() => run(() => auth.signOut({ scope: 'local' }))}>Sign out</button>
-      <button onClick={() => setMode(mode === 'change' ? 'login' : 'change')}>{mode === 'change' ? 'Cancel' : 'Change password'}</button></>}
-    {user && mode !== 'change' && <details>
-      <summary>{profile.name ? profile.name + ' · Edit profile' : 'Set up your student profile'}</summary>
-      <form key={profile.name + profile.goal} onSubmit={event => {
+    {user ? <>
+      <strong>@{user.username}</strong>
+      <button disabled={busy || !!active?.pending} onClick={() => {
+        if (!active?.failed || confirm('Discard unsaved changes and sign out?')) void submit('/logout')
+      }}>Sign out</button>
+      <details>
+        <summary>Edit student profile</summary>
+        <form onSubmit={event => { event.preventDefault(); void submit('/profile', event.currentTarget) }}>
+          <label>Display name<input name="name" required maxLength={60} defaultValue={user.name} /></label>
+          <label>Learning goal<input name="goal" maxLength={160} defaultValue={user.goal} placeholder="Build my first Java app" /></label>
+          <button disabled={busy}>Save profile</button>
+        </form>
+      </details>
+    </> : <>
+      <p>Sign in to sync progress across devices. Guest progress stays in this browser.</p>
+      <form key={String(signup)} onSubmit={event => {
         event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        const name = String(data.get('name')).trim()
-        if (!name) return setMessage('Enter a display name.')
-        void run(() => auth.updateUser({ data: {
-          display_name: name, learning_goal: String(data.get('goal')).trim(),
-        } }), 'Profile saved.')
+        void submit(signup ? '/signup' : '/login', event.currentTarget)
       }}>
-        <label>Display name<input name="name" autoComplete="nickname" required maxLength={60} defaultValue={profile.name} /></label>
-        <label>Learning goal<input name="goal" maxLength={160} defaultValue={profile.goal} placeholder="Build my first Java app" /></label>
-        <button disabled={busy}>Save profile</button>
+        <label>Username<input required name="username" pattern="[a-zA-Z0-9_]{3,32}" title="3–32 letters, numbers or underscores" autoComplete="username" /></label>
+        <label>Password<input required name="password" type="password" placeholder="12 characters minimum" minLength={12} maxLength={128} autoComplete={signup ? 'new-password' : 'current-password'} /></label>
+        <button disabled={busy}>{signup ? 'Create account' : 'Sign in'}</button>
       </form>
-    </details>}
-    {(!user || mode === 'change') && <form key={mode} onSubmit={event => {
-      event.preventDefault()
-      const data = new FormData(event.currentTarget)
-      const email = String(data.get('email')).trim()
-      const password = String(data.get('password'))
-      if (mode === 'signup') void run(() => auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } }), 'Check your email to confirm your account.')
-      if (mode === 'login') void run(() => auth.signInWithPassword({ email, password }))
-      if (mode === 'reset') void run(() => auth.resetPasswordForEmail(email, { redirectTo }), 'Open the email link in this browser, then choose Change password.')
-      if (mode === 'change') void run(() => auth.updateUser({ password }), 'Password updated.')
-    }}>
-      {!user && <label>Email<input required name="email" type="email" autoComplete="email" /></label>}
-      {mode !== 'reset' && <label>{mode === 'change' ? 'New password' : 'Password'}
-        <input required name="password" type="password" minLength={mode === 'login' ? 1 : 12} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>}
-      <button disabled={busy}>{labels[mode]}</button>
-    </form>}
-    {!user && <>
-      {(['login', 'signup', 'reset'] as const).filter(item => item !== mode).map(item =>
-        <button key={item} disabled={busy} onClick={() => { setMode(item); setMessage('') }}>{item === 'reset' ? 'Forgot password?' : labels[item]}</button>)}
-      {import.meta.env.VITE_GOOGLE_LOGIN === 'true' && <button disabled={busy} onClick={() => run(() => auth.signInWithOAuth({ provider: 'google', options: { redirectTo } }))}>Continue with Google</button>}
+      <button disabled={busy} onClick={() => { setSignup(!signup); setMessage('') }}>{signup ? 'Already a student? Sign in' : 'New here? Create account'}</button>
     </>}
     <span role="status">{message}</span>
   </section>

@@ -1,52 +1,44 @@
-import { useEffect, useState } from 'react'
+import { createContext, useEffect, useState } from 'react'
 import { App } from '../App'
-import { client } from './client'
+import { account, type Snapshot } from './client'
 import { active, activate, ProgressStore } from './storage'
 
+export const Student = createContext<{ snapshot: Snapshot, change: (data: Snapshot) => void } | null>(null)
+const supported = import.meta.env.BASE_URL === '/'
+
 export function Session() {
-  const [state, setState] = useState(client ? 'loading' : 'guest')
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(supported ? null : {})
+  const [available, setAvailable] = useState(supported)
   const [, refresh] = useState(0)
+
+  function change(data: Snapshot) {
+    activate(data.profile ? new ProgressStore(data.profile.id, data.rows ?? [], () => refresh(n => n + 1)) : null)
+    setSnapshot(data)
+  }
   useEffect(() => {
-    if (!client) return
-    const api = client
-    let current: string | undefined
-    const subscription = api.auth.onAuthStateChange((event, session) => {
-      const id = session?.user.id ?? ''
-      if (event === 'PASSWORD_RECOVERY') location.hash = '/learning'
-      if (current === id) return
-      current = id
-      activate(null)
-      if (!id) return setState('guest')
-      setState('loading')
-      // Leave the auth callback before making another authenticated request.
-      setTimeout(async () => {
-        if (current !== id) return
-        const { data, error } = await api.from('learning_progress')
-          .select('slot,payload,revision').eq('learner', id).abortSignal(AbortSignal.timeout(12000))
-        if (current !== id) return
-        if (error) return setState('error')
-        activate(new ProgressStore(id, data, () => refresh(n => n + 1)))
-        setState(id)
-      }, 0)
-    }).data.subscription
+    if (!supported) return
+    let cancelled = false
+    account().then(data => {
+      if (!cancelled) change(data)
+    }).catch(() => {
+      if (!cancelled) {
+        setAvailable(false)
+        change({})
+      }
+    })
     const warn = (event: BeforeUnloadEvent) => {
       if (active?.pending || active?.failed) event.preventDefault()
     }
     window.addEventListener('beforeunload', warn)
     return () => {
-      current = undefined
-      subscription.unsubscribe()
+      cancelled = true
       window.removeEventListener('beforeunload', warn)
     }
   }, [])
-  if (state === 'loading') return <p role="status">Loading your learning progress…</p>
-  if (state === 'error') return <main>Could not load your progress.
-    <button onClick={() => location.reload()}>Retry</button>
-    <button onClick={() => client?.auth.signOut({ scope: 'local' })}>Sign out</button>
-  </main>
-  return <>
+  if (!snapshot) return <p role="status">Loading your learning progress…</p>
+  return <Student.Provider value={available ? { snapshot, change } : null}>
     {active?.failed ? <p role="alert">Changes are unsaved. Check your connection or another open tab. Reloading will discard unsaved changes.</p>
       : active?.pending ? <span role="status">Saving progress…</span> : null}
-    <App key={state} />
-  </>
+    <App key={snapshot.profile?.id ?? 'guest'} />
+  </Student.Provider>
 }

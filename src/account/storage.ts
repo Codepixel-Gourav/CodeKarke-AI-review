@@ -1,4 +1,4 @@
-import { client } from './client'
+import { account } from './client'
 
 type Row = { slot: string, payload: string, revision: string }
 export class ProgressStore {
@@ -23,13 +23,8 @@ export class ProgressStore {
     this.pending++
     this.notify()
     this.queue = this.queue.then(async () => {
-      if (!client || this.failed) return
-      const table = client.from('learning_progress')
-      const mutation = previous
-        ? table.update(row).eq('learner', this.learner).eq('slot', slot).eq('revision', previous.revision)
-        : table.insert({ ...row, learner: this.learner })
-      const { error } = await mutation.select('revision').single()
-      if (error) this.failed = true
+      if (this.failed) return
+      await account('/progress', { ...row, previous: previous?.revision }, this.learner)
     }).catch(() => { this.failed = true }).finally(() => {
       this.pending--
       this.notify()

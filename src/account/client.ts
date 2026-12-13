@@ -1,7 +1,19 @@
-import { createClient } from '@supabase/supabase-js'
+export type Profile = { id: string, username: string, name: string, goal: string }
+export type Snapshot = { profile?: Profile, rows?: { slot: string, payload: string, revision: string }[] }
 
-const url = import.meta.env.VITE_SUPABASE_URL
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-export const client = url && key ? createClient(url, key, {
-  auth: { flowType: 'pkce' },
-}) : null
+export async function account(action = '', input?: unknown, learner = 'guest'): Promise<Snapshot> {
+  const response = await fetch('/api/account' + action, {
+    method: action ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', 'X-Student': learner },
+    body: JSON.stringify(input),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10000),
+  })
+  if (!response.ok) {
+    if (response.status === 409) throw Error('Username already taken.')
+    if (response.status === 429) throw Error('Too many attempts. Try again in a minute.')
+    if (response.status === 401) throw Error(action === '/login' ? 'Incorrect username or password.' : 'Session expired. Please reload.')
+    throw Error('Account service unavailable. Check the Spring Boot server.')
+  }
+  return response.headers.get('content-type')?.includes('application/json') ? response.json() : {}
+}

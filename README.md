@@ -65,14 +65,10 @@ Run `npm run test:server` for the Java API tests. Run `npm run test:server:brows
 
 Open **Browse all courses** on the homepage to search the published library. Maintain new lessons in a module under `src/courses/` and keep unpublished material outside the registered catalog. Register a course and its learning level and category in `src/courses/catalog.ts`, and define the capstone in `src/courses/projects.ts`. Keep existing course, lesson and milestone IDs stable so learner progress stays linked to the right content. Run `npm test` for publication integrity and browser checks before publishing. See [production readiness](docs/production.md) for the current launch gates.
 
-## Student accounts and PostgreSQL sync
+## Student accounts
 
-Guest study works without configuration. To enable accounts in **My learning** use a Supabase project.
+Run the Spring Boot application and open **My learning → New here? Create account**. Choose a username (3–32 letters, digits or underscores) and a password of 12–128 characters. Edit your display name and learning goal in My learning. Signing in loads the latest saved lessons, scores and project milestones. Guest progress stays in the current browser. GitHub Pages supports guest study only.
 
-1. Apply `supabase/migrations/202612130001_progress.sql` in the project's SQL editor before enabling sign-in. The migration requires Supabase Auth and enforces per-student row access.
-2. Enable email authentication and email confirmation. Set a minimum password length of 12 in Auth settings. Add your app's exact origins and paths (including the Pages subdirectory if used) to the redirect allowlist. Test confirmation and recovery in the same browser that initiated them.
-3. Copy `.env.example` to `.env.local`. Supply the project URL and **publishable** key. Never put a service role key, database password or OAuth secret in Vite variables. Restart Vite or rebuild before packaging the server. For hosted builds supply the same variables at build time.
-4. Optionally configure Google in Supabase Auth, then set `VITE_GOOGLE_LOGIN=true`. Configure production SMTP and test delivery before inviting learners.
-5. Open My learning to create an account. Guest data stays on this browser. Signed-in progress loads on sign-in or reload and saves lesson completion, latest topic, scores and project milestones by course. Let saves finish before closing. Concurrent edits to the same record trigger a warning. Reload to see the saved version. Offline changes are not queued across reloads.
+The server creates a file database under `./data/codekarke` relative to its working directory. Keep this directory on a persistent disk. No external account or database setup is needed. For PostgreSQL, supply `DB_URL` (a JDBC URL), `DB_USER` and `DB_PASSWORD` to Spring Boot. Startup creates missing tables. Changing the connection does not migrate existing records.
 
-Run `npx playwright test -c playwright.account.config.ts` with Chromium installed to test the account flow against simulated responses. Verify actual email, Google login and a second device separately in staging. Student login does not grant access to the paid tutor.
+Use HTTPS and secure session cookies for a hosted server. Sessions expire on server restart. Wait for saves before closing the tab. A stale edit will show a warning instead of overwriting another device's newer record. Offline changes are not queued across reloads. Password recovery is not available yet. Run `npm run test:server:browser` after packaging to test two browser sessions against an isolated in-memory database.

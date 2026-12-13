@@ -36,6 +36,7 @@ class ResponseHeaders extends OncePerRequestFilter {
         response.setHeader("Content-Security-Policy",
                 "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
         var path = request.getServletPath();
+        if (path.startsWith("/api/account")) response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         if (path.equals("/") || path.equals("/index.html")) {
             response.setHeader(HttpHeaders.CACHE_CONTROL, "no-cache");
         }

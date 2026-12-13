@@ -1,44 +1,56 @@
 import { expect, test } from '@playwright/test'
 
-test('sign in, save a lesson, reload and return to isolated guest progress', async ({ page, baseURL }) => {
-  test.skip(!baseURL?.includes(':4176'), 'Requires the account test configuration')
-  const user = { id: 'test-student', email: 'student@example.org' }
-  let saved: { payload: string, learner: string } | undefined
-  await page.route('https://student.test/**', async route => {
-    const request = route.request()
-    const path = new URL(request.url()).pathname
-    if (path === '/auth/v1/token') return route.fulfill({ json: {
-      user, access_token: 'test-token', refresh_token: 'test-refresh', expires_in: 3600, token_type: 'bearer',
-    } })
-    if (path === '/auth/v1/logout') return route.fulfill({ status: 204 })
-    if (path === '/auth/v1/user') {
-      if (request.method() === 'PUT') Object.assign(user, { user_metadata: request.postDataJSON().data })
-      return route.fulfill({ json: user })
-    }
-    if (path === '/rest/v1/learning_progress') {
-      if (request.method() === 'GET') return route.fulfill({ json: saved ? [saved] : [] })
-      saved = { ...saved, ...request.postDataJSON() }
-      return route.fulfill({ json: saved })
-    }
-    return route.abort()
-  })
+test('student profile and progress survive a new browser session', async ({ page, browser, baseURL }) => {
+  test.skip(!baseURL?.includes(':4175'), 'Requires packaged Spring Boot')
+  const username = 'student_' + Date.now()
+  const password = 'study-example-' + Date.now()
   await page.goto('./#/learning')
-  await page.getByLabel('Email', { exact: true }).fill(user.email)
-  await page.getByLabel('Password', { exact: true }).fill('test-password')
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByText(user.email)).toBeVisible()
-  await page.getByText('Set up your student profile').click()
+  await page.getByText('New here? Create account').click()
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Create account', exact: true }).click()
+  await expect(page.getByText('@' + username)).toBeVisible()
+  await page.getByText('Edit student profile').click()
   await page.getByLabel('Display name').fill('Asha')
   await page.getByLabel('Learning goal').fill('Build a Java API')
   await page.getByRole('button', { name: 'Save profile' }).click()
-  await expect(page.getByText('Asha · Edit profile')).toBeVisible()
+  await expect(page.getByText('Profile saved.')).toBeVisible()
   await page.goto('./#/core-java/introduction')
   await page.getByRole('button', { name: 'Mark as Completed' }).click()
-  await expect.poll(() => JSON.parse(saved?.payload ?? '{}').completed).toEqual(['introduction'])
-  expect(saved?.learner).toBe(user.id)
-  await page.reload()
-  await expect(page.getByRole('button', { name: 'Completed', exact: true })).toBeVisible()
   await page.goto('./#/learning')
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page.getByText('0 of 48', { exact: true })).toBeVisible()
+  const other = await browser.newPage({ baseURL })
+  try {
+    await other.goto('./#/learning')
+    await other.getByLabel('Username').fill(username)
+    await other.getByLabel('Password', { exact: true }).fill(password)
+    await other.getByRole('button', { name: 'Sign in', exact: true }).click()
+    await expect(other.getByText('1 of 48', { exact: true })).toBeVisible()
+    await other.getByText('Edit student profile').click()
+    await expect(other.getByLabel('Display name')).toHaveValue('Asha')
+    await expect(other.getByLabel('Learning goal')).toHaveValue('Build a Java API')
+  } finally {
+    await other.close()
+  }
+})
+
+test('accounts reject incorrect credentials, cross-account edits and stale writes', async ({ request, baseURL }) => {
+  test.skip(!baseURL?.includes(':4175'), 'Requires packaged Spring Boot')
+  const data = { username: 'learner_' + Date.now(), password: 'long-test-password' }
+  const guest = { 'X-Student': 'guest' }
+  const path = '/api/account'
+  const student = await request.post(path + '/signup', { data, headers: guest })
+  expect(student.ok()).toBeTruthy()
+  const headers = { 'X-Student': (await student.json()).profile.id }
+  const row = { slot: 'codekarke.sql.project.v1', payload: '["schema"]', revision: '2e24436a-d01f-4d7c-909a-458c770f9858' }
+  const save = () => request.post(path + '/progress', { data: row, headers })
+  expect((await save()).ok()).toBeTruthy()
+  expect((await save()).status()).toBe(409)
+  expect((await request.post(path + '/logout', { headers })).ok()).toBeTruthy()
+  expect((await save()).status()).toBe(401)
+  expect((await request.post(path + '/login', { headers: guest, data: { ...data, password: 'incorrect-password' } })).status()).toBe(401)
+  const second = await request.post(path + '/signup', { headers: guest, data: { ...data, username: data.username + '_b' } })
+  expect((await second.json()).rows).toEqual([])
+  expect((await save()).status()).toBe(401)
 })
