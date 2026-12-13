@@ -1,4 +1,4 @@
-export type Profile = { id: string, username: string, name: string, goal: string }
+export type Profile = { id: string, username: string, name: string, goal: string, google?: boolean }
 export type Snapshot = { code?: string, profile?: Profile, rows?: { slot: string, payload: string, revision: string }[] }
 
 export async function account<T = Snapshot>(action = '', input?: unknown, learner = 'guest'): Promise<T> {

@@ -27,7 +27,7 @@ class AccountController {
     AccountController(JdbcTemplate db) { this.db = db; }
 
     record Credentials(String username, String password) {}
-    record Profile(UUID id, String username, String name, String goal) {}
+    record Profile(UUID id, String username, String name, String goal, boolean google) {}
     record Edit(String name, String goal) {}
     record Progress(String slot, String payload, UUID revision, UUID previous) {}
 
@@ -54,8 +54,8 @@ class AccountController {
     }
 
     private Object snapshot(UUID id) {
-        var profile = db.queryForObject("select username, display_name, goal from learners where id=?",
-            (rs, n) -> new Profile(id, rs.getString(1), rs.getString(2), rs.getString(3)), id);
+        var profile = db.queryForObject("select username, display_name, goal, google_subject is not null from learners where id=?",
+            (rs, n) -> new Profile(id, rs.getString(1), rs.getString(2), rs.getString(3), rs.getBoolean(4)), id);
         var rows = db.query("select slot,payload,revision from learning_progress where learner=?",
             (rs, n) -> new Progress(rs.getString(1), rs.getString(2), rs.getObject(3, UUID.class), null), id);
         return Map.of("profile", profile, "rows", rows);

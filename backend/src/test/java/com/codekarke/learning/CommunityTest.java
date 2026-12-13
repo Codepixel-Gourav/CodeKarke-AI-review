@@ -67,8 +67,8 @@ class CommunityTest {
             @Override void sendCode(String address,String code) { sent=code; }
             @Override tools.jackson.databind.JsonNode exchange(java.net.http.HttpRequest.Builder request) {
                 return request.build().uri().getHost().equals("oauth2.googleapis.com")
-                    ? json.readTree("{\"access_token\":\"test\"}")
-                    : json.readTree("{\"email_verified\":true,\"sub\":\"google-test\",\"email\":\"user@example.org\"}");
+                    ? CommunityTest.this.json.readTree("{\"access_token\":\"test\"}")
+                    : CommunityTest.this.json.readTree("{\"email_verified\":true,\"sub\":\"google-test\",\"email\":\"user@example.org\"}");
             }
         };
         var request=new MockHttpServletRequest();

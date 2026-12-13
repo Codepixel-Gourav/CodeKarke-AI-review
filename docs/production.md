@@ -48,3 +48,40 @@ docker compose ps
 The production profile listens on host loopback port 8080 by default. Put an HTTPS reverse proxy on the same machine, preserve the external Host header and limit request bodies and rates at ingress. Use `APP_PORT` to change the host port. For a local HTTP check only, start with `SECURE_COOKIES=false docker compose up -d --build`. The default secure cookies require HTTPS. Never expose the HTTP test configuration publicly.
 
 Set server variables in the deployment environment. Restart with `docker compose up -d` after changing administrator or provider settings. Use `docker compose logs --tail=100 app` for startup diagnostics and `npm run test:smoke-load` for the local check. The non-root container keeps H2 in the named learning volume. Back up that volume with the app stopped and test a restore before upgrades. Do not share the H2 volume between replicas. For multiple instances configure PostgreSQL and session affinity. Rebuild and restart from the previous tested revision for application rollback, checking schema compatibility first.
+
+## Optional identity providers
+
+Configure secrets only on the server. Restart the Java process after changing the environment. Never prefix secrets with VITE_ or include them in a client build.
+
+- For Google login create a Web OAuth client. Register the exact site root including its trailing slash as the authorized redirect URI. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI. Use HTTPS in production. Local testing can use http://localhost:8080/ if registered. Start login on that same origin. Exclude callback query strings from proxy logs. The server uses state, PKCE and Google's userinfo endpoint. Google creates a distinct account keyed by the Google subject. It never automatically merges a password account. Recover Google access with Google.
+- To enable signed-in email verification set RESEND_API_KEY and OTP_FROM to a verified Resend sender. Codes are session-bound, valid for ten minutes and limited to five guesses. Email verification is optional and does not grant password reset rights. Configure provider sending limits, monitor volume and apply ingress rate limits. Check delivery to a controlled mailbox before enabling public signup.
+- Exercise both providers on the intended origin before launch. Automated tests use simulated responses. An unconfigured provider stays hidden.
+
+## PostgreSQL with scheduled backups
+
+Use this overlay for a fresh installation. H2 data is not copied. Preserve existing volumes and plan a separate migration before switching databases. Set POSTGRES_PASSWORD for the application role and PG_ADMIN_PASSWORD for the database administrator to different random secrets. Keep them outside version control. Initialization runs on the first creation of pgdata only. Changing environment values alone does not rotate existing database passwords.
+
+After building the JAR, use both files for every Compose operation.
+
+```sh
+docker compose -f compose.yaml -f compose.postgres.yaml up -d --build
+docker compose -f compose.yaml -f compose.postgres.yaml logs --tail=10 backups
+```
+
+The backup service creates a custom-format dump at startup and every 24 hours, checks the archive listing, and removes dumps older than approximately 14 days. The first dump can precede application initialization. After initial setup, restart the backups service to take a fresh snapshot. The pgbackups volume is local to this host. Protect it like the database. Arrange encrypted off-site copies and alert on missed backups. Never remove production volumes during an upgrade.
+
+For a manual export, use a private directory and a new filename.
+
+```sh
+umask 077
+docker compose -f compose.yaml -f compose.postgres.yaml exec -T backups pg_dump -Fc > codekarke-export.dump
+pg_restore --list codekarke-export.dump
+```
+
+For recovery use PostgreSQL 17 tools and an empty, isolated database owned by the recovery user. Supply credentials through a protected password file. Run `pg_restore --exit-on-error --no-owner --no-acl -d recovery_db codekarke-export.dump`. Validate counts, login and progress before any cutover.
+
+After packaging, run `bash scripts/check-postgres.sh` with Docker Compose, Java, Node, curl and OpenSSL on Linux. This starts a disposable PostgreSQL project, binds Spring Boot on loopback port 4196, runs 400 read requests with 20 clients and verifies a seeded row after restoring the automated dump. Only the test project's volumes are removed. This is a smoke test and does not predict production capacity.
+
+## Release checks
+
+CI exercises the packaged Windows launcher, a 375px Chromium layout, and browser flows against Spring Boot. Before rollout, import the root Maven project into IntelliJ, select JDK 17 or 21 and run CodeKarke Backend. On physical Android and iOS devices test the on-screen keyboard, account recovery, challenge submission, playground runtimes and certificate printing. Validate HTTPS, proxy limits, identity callbacks, backup alerts and restore procedures on your own infrastructure. Review dependencies and access controls with a security reviewer before collecting personal data.

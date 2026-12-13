@@ -55,14 +55,14 @@ export function Account() {
           <button disabled={busy}>Save profile</button>
         </form>
       </details>
-      <details>
+      {user.google ? <small>Use your Google account to recover access.</small> : <details>
         <summary>Get a password recovery code</summary>
         <p>Save a code before you forget your password. Keep it somewhere private.</p>
         <form onSubmit={event => { event.preventDefault(); void submit('/recovery-code', event.currentTarget) }}>
           <label>Current password<input name="password" type="password" required maxLength={128} autoComplete="current-password" /></label>
           <button disabled={busy}>Generate recovery code</button>
         </form>
-      </details>
+      </details>}
     </> : <>
       <p>Sign in to sync progress across devices. Guest progress stays in this browser.</p>
       <form key={reset ? "reset" : String(signup)} onSubmit={event => {

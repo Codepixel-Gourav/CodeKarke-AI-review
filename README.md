@@ -92,3 +92,13 @@ Signed-in students can opt into the leaderboard. See [administrator setup](docs/
 On the Spring Boot app, administrators can open **My learning → Admin panel → Open course studio**. Choose a bundled course or create a course with a stable lowercase ID, for example `data-practice`. Add or reorder lessons, write examples, set correct answers and feedback, and define a project with milestones. Save incomplete work as a draft. Publishing requires complete lessons, distinct answer choices and project checks.
 
 A later draft stays separate from the published edition. Other learners see published changes on reload. Unpublishing a custom course hides it while keeping its draft. Deleting an edition removes its draft and published version. For a bundled course both actions restore the bundled version for learners. The extended Java exercises remain in source while the editor updates the shared lesson fields. Avoid reusing IDs for unrelated content because learning progress follows IDs. GitHub Pages serves the bundled catalog only.
+
+## Practice and careers
+
+Open **My learning → Daily challenge · Discussion · Career tools**. On the Java server, sign in to play one Java output puzzle per UTC day. Correct answers earn a point in the Monday–Sunday contest. The top ten includes only students who opt into the leaderboard. The board shows the latest 50 posts. Authors and the configured administrator can remove posts. Administrators also see participation, accuracy counts, tutor use, certificates and discussion totals.
+
+Try a three-question mock interview or paste up to 1,200 characters from a resume. Keyword hints run locally. **Send for AI feedback** sends the current excerpt or answer to the configured tutor provider subject to the usual access limits. Remove contact details and confidential information first.
+
+For a completed original course, choose **View certificate → Create public link** after progress finishes saving. The server checks the stored lesson IDs and project milestones. The link shows the saved display name, course and issue date to anyone with the URL. Revoke it from the same dialog. Progress is self-reported. This is not a proctored qualification.
+
+See [identity providers and PostgreSQL backups](docs/production.md#optional-identity-providers) for setup and acceptance checks.
