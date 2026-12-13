@@ -1,0 +1,77 @@
+import type { CourseDefinition } from './catalog'
+
+const challenges: Record<CourseDefinition['id'], [string, string, string, string]> = {
+  'core-java': [
+    'Prevent rounding drift',
+    'Add category totals to the expense tracker. Enter 0.10 and 0.20 under travel and 1.05 under food. Reject amounts with more than two decimal places.',
+    'Read each amount from its original string with BigDecimal. Set scale to 2 with RoundingMode.UNNECESSARY, then use totals.merge(category, amount, BigDecimal::add).',
+    'Assert travel is 0.30 and the grand total is 1.35. A rejected 1.005 entry must leave both totals unchanged.',
+  ],
+  sql: [
+    'Find the newest ticket per customer',
+    'Use SQLite with tickets(id, customer, opened_at). Insert tickets 1 and 2 for A at the same time and ticket 3 for B. Return exactly one ticket per customer, breaking ties by the larger ID.',
+    'WITH ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY customer ORDER BY opened_at DESC, id DESC) AS rn FROM tickets) SELECT customer, id FROM ranked WHERE rn = 1 ORDER BY customer;',
+    'Expect A → 2 and B → 3. Insert ticket 4 for A with an earlier timestamp. The result should stay the same.',
+  ],
+  'spring-boot': [
+    'Handle retried requests',
+    'Simulate a client that loses the response after creating a task. Implement an Idempotency-Key header so repeating the same request cannot create a duplicate.',
+    'Store a request fingerprint and task ID under a unique (owner, key) constraint. Commit the key and task together. On a uniqueness conflict, read the committed result in a fresh transaction.',
+    'Send two concurrent identical requests with the same key. Both must return the same ID. Reusing that key with a changed title should return 409.',
+  ],
+  'ai-assisted-development': [
+    'Catch a plausible regression',
+    'Ask for a Java title normalizer that strips surrounding whitespace while preserving internal spaces. Evaluate a proposed change that replaces all whitespace runs with one space.',
+    'Write an executable example using the input "  Fix  API  ". A test that checks only one internal space will miss the regression. Compare the actual output to "Fix  API".',
+    'Show one failing check before the fix. After switching to strip(), run checks for tabs, repeated spaces, empty text and null against your original requirements.',
+  ],
+  git: [
+    'Resolve competing edits',
+    'In a temporary repository, branch twice from the same commit. Change the same heading on both branches, adding a date on one and an owner on the other. Merge the first branch into the second.',
+    'Read git status and inspect both versions with git show :2:notes.txt and git show :3:notes.txt. Combine the intended changes, stage the file and inspect git diff --cached before committing.',
+    'Confirm the date and owner both remain. Use git log --graph --oneline --all to identify the two parent commits.',
+  ],
+  linux: [
+    'Detect partial pipeline failures',
+    'A report prints zero lines when its input file is missing. Explain how a successful wc command can hide an earlier failure.',
+    'In Bash run (set -o pipefail; cat missing-report.txt | wc -l; echo "$?") in an empty practice directory. Compare it with the same pipeline using set +o pipefail.',
+    'The count alone looks identical. With pipefail the missing file produces a nonzero pipeline status. Repeat with a valid empty file and confirm success.',
+  ],
+  networking: [
+    'Separate a slow service from a slow transfer',
+    'Record ten requests to your local health check and homepage. Capture status, time_starttransfer and time_total for each. Group failures separately.',
+    'For each successful response subtract time_starttransfer from time_total. Sort these differences. With ten observations, average entries five and six for the median.',
+    'For a first byte at 0.120 s and a total of 0.151 s, report 31 ms after the first byte. Explain why this alone cannot identify database latency.',
+  ],
+  web: [
+    'Preserve focus after validation',
+    'Create a workshop registration form with two required fields. After a failed submission, let keyboard users jump from an error summary to either field.',
+    'Give the summary tabindex="-1" and call focus() after rendering errors. Link messages to input IDs and use aria-describedby for field-specific guidance.',
+    'Submit with both fields blank. Navigate both links by keyboard, correct one field and submit again. Only the remaining error should appear. Preserve the first answer.',
+  ],
+  javascript: [
+    'Ignore stale responses',
+    'Two task searches finish in reverse order. Ensure that an earlier result cannot overwrite a newer result. Simulate requests with deferred promises.',
+    'Increment a request counter before each search. Capture the current counter in a local variable. After await, update the view only if the captured value still matches the counter. Apply that check to errors too.',
+    'Start A, start B, resolve B, then reject A. The view should still show the B result without an error from A.',
+  ],
+  python: [
+    'Process large study logs',
+    'Read a CSV of subject and minutes without loading the entire file. Sum minutes by subject and report invalid line numbers separately.',
+    'Open with newline="" and encoding="utf-8". Iterate csv.DictReader, parse minutes with int and reject negative values. Use collections.Counter for totals and reader.line_num for diagnostics.',
+    'Try math,15 then math,20 and science,-1 under a header. Expect 35 math minutes and an error on line 4. Repeat with a quoted subject containing a comma.',
+  ],
+}
+
+export function Challenge({ course }: { course: CourseDefinition }) {
+  if (!Object.hasOwn(challenges, course.id)) return null
+  const [title, task, hint, check] = challenges[course.id]
+  return <section className="lesson-section">
+    <h2>Advanced challenge</h2>
+    <h3>{title}</h3>
+    <p>{task}</p>
+    <details><summary>Show a hint</summary><p>{hint}</p></details>
+    <details><summary>Check your result</summary><p>{check}</p></details>
+    {(course.id === 'sql' || course.id === 'javascript') && <a className="learning-back" href="#/lab">Open code playground</a>}
+  </section>
+}

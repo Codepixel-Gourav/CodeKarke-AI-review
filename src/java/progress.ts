@@ -1,5 +1,6 @@
+import { progressStorage } from '../account/storage'
 import { useEffect, useState } from 'react'
-import { availableTopicIds } from './routes'
+import type { CourseDefinition } from '../courses/catalog'
 
 interface Progress {
   completed: string[]
@@ -7,21 +8,21 @@ interface Progress {
   scores: Record<string, number>
 }
 
-const storageKey = 'codekarke.core-java.progress.v1'
+const storageKey = (course: CourseDefinition) => `codekarke.${course.id}.progress.v1`
 const emptyProgress: Progress = { completed: [], last: null, scores: {} }
-const isTopic = (id: unknown): id is string => availableTopicIds.some((topicId) => topicId === id)
 
-export function progressPercentage(completed: number) {
-  return Math.round(completed / availableTopicIds.length * 100)
+export function progressPercentage(completed: number, total: number) {
+  return Math.round(completed / total * 100)
 }
 
-export function readCourseProgress(): Progress {
+export function readCourseProgress(course: CourseDefinition): Progress {
+  const isTopic = (id: unknown): id is string => course.lessons.some((lesson) => lesson.id === id)
   try {
-    const saved: Partial<Progress> | null = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
+    const saved: Partial<Progress> | null = JSON.parse(progressStorage().getItem(storageKey(course)) ?? 'null')
     const completed = Array.isArray(saved?.completed) ? [...new Set(saved.completed.filter(isTopic))] : []
-    const scores = Object.fromEntries(availableTopicIds.flatMap((id) => {
+    const scores = Object.fromEntries(course.lessons.flatMap(({ id, quiz }) => {
       const score = saved?.scores?.[id]
-      return typeof score === 'number' && Number.isInteger(score) && score >= 0 && score <= 5 ? [[id, score]] : []
+      return typeof score === 'number' && Number.isInteger(score) && score >= 0 && score <= quiz.length ? [[id, score]] : []
     }))
 
     return { completed, last: isTopic(saved?.last) ? saved.last : null, scores }
@@ -30,8 +31,8 @@ export function readCourseProgress(): Progress {
   }
 }
 
-export function useCourseProgress(topicId?: string) {
-  const [progress, setProgress] = useState(readCourseProgress)
+export function useCourseProgress(course: CourseDefinition, topicId?: string) {
+  const [progress, setProgress] = useState(() => readCourseProgress(course))
   const [storageError, setStorageError] = useState(false)
 
   useEffect(() => {
@@ -40,11 +41,11 @@ export function useCourseProgress(topicId?: string) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(progress))
+      progressStorage().setItem(storageKey(course), JSON.stringify(progress))
     } catch {
       setStorageError(true)
     }
-  }, [progress])
+  }, [course, progress])
 
   return {
     progress,

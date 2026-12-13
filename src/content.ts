@@ -1,19 +1,23 @@
 import { Bug, Coffee, Database, Leaf, ListChecks, Sparkles, Terminal } from 'lucide-react'
-import { courseHref } from './java/routes'
+import { tutorRoute } from './tutor/routes'
+import { catalog } from './courses/catalog'
 
 export const navigation = [
   { label: 'Home', href: '#home' },
   { label: 'Courses', href: '#courses' },
   { label: 'Practice', href: '#practice' },
+  { label: 'AI Tutor', href: tutorRoute },
+  { label: 'My learning', href: '#/learning' },
   { label: 'About', href: '#about' },
 ]
 
-export const courses = [
-  { title: 'Core Java', description: 'Write your first Java program and practice the language basics.', icon: Coffee, difficulty: 'Beginner', href: courseHref },
-  { title: 'SQL', description: 'Find, combine, and summarize data in a database.', icon: Database, difficulty: 'Beginner' },
-  { title: 'Spring Boot', description: 'Build Java web apps and create APIs that other programs can use.', icon: Leaf, difficulty: 'Intermediate' },
-  { title: 'AI-Assisted Development', description: 'Use AI tools to plan, write, and review code.', icon: Sparkles, difficulty: 'Intermediate' },
-]
+const courseIcons = [Coffee, Database, Leaf, Sparkles] as const
+
+export const courses = catalog.slice(0, courseIcons.length).map((course, index) => ({
+  course,
+  icon: courseIcons[index],
+  get difficulty() { return course.level },
+}))
 
 export const heroExercise = {
   choices: ['12', '34', '7'],

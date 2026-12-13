@@ -11,12 +11,12 @@
 .course-sidebar h2 { margin: .2rem .5rem .7rem; font-weight: 650; }
 .course-menu { display: none; }
 .chapter-list { display: grid; gap: .15rem; }
-.chapter-list a, .chapter-upcoming { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; align-items: center; gap: .35rem; padding: .48rem .4rem; border-radius: .4rem; font-size: .85rem; overflow-wrap: anywhere; }
+.chapter-list a { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; align-items: center; gap: .35rem; padding: .48rem .4rem; border-radius: .4rem; font-size: .85rem; overflow-wrap: anywhere; }
 .chapter-list a:hover, .chapter-list a[aria-current="page"] { background: var(--tint); color: var(--primary); }
 .chapter-list a[aria-current="page"] { font-weight: 700; }
 .chapter-list a:focus-visible { outline-offset: 1px; }
 .chapter-number { font-variant-numeric: tabular-nums; }
-.chapter-number, .chapter-upcoming { color: var(--muted); }
+.chapter-number { color: var(--muted); }
 .chapter-status { display: inline-flex; align-items: center; gap: .25rem; color: var(--primary); font-size: .68rem; }
 .course-main { min-width: 0; display: grid; gap: .85rem; }
 .course-main:focus { outline: none; }
@@ -28,7 +28,7 @@
 .course-progress p { color: var(--muted); font-size: .875rem; }
 .course-title h1 { font-size: clamp(1.7rem, 4vw, 2.45rem); line-height: 1.12; letter-spacing: -.035em; font-weight: 650; }
 .course-title p { margin-block: .45rem .75rem; color: var(--muted); line-height: 1.65; }
-.course-title .course-button { margin-top: .35rem; }
+.course-title .course-button { margin: .55rem .5rem 0 0; }
 .lesson-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; font-size: .88rem; color: var(--muted); }
 .lesson-breadcrumbs a { color: var(--primary); text-decoration: underline; text-underline-offset: .2em; }
 .course-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .55rem .85rem; border: 1px solid var(--primary); border-radius: .5rem; background: var(--primary); color: white; font-weight: 650; cursor: pointer; }
@@ -51,10 +51,7 @@
 .lesson-section :is(p, dd, li) { max-width: 72ch; }
 .lesson-section h2 + p { margin-bottom: .45rem; }
 .lesson-concepts dt { margin-top: .75rem; font-weight: 650; }
-.lesson-concepts dd, .roadmap-stages p { color: var(--muted); }
-.lesson-section .roadmap-stages { display: grid; gap: .65rem; padding: 0; list-style: none; }
-.roadmap-stages li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: start; gap: .65rem; }
-.roadmap-marker { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--tint); color: var(--primary); font-weight: 650; }
+.lesson-concepts dd { color: var(--muted); }
 .lesson-code { margin-top: .7rem; border-radius: .55rem; background: var(--editor); color: var(--background); overflow: hidden; }
 .lesson-code-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: 1px solid #31514e; padding: .5rem .85rem; font-size: .85rem; }
 .lesson-code-header button { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .65rem; border: 1px solid #83a39b; border-radius: .3rem; cursor: pointer; }
@@ -103,3 +100,9 @@
   .chapters:not(.is-open), .chapters h2 { display: none; }
   .chapters.is-open { max-height: 54dvh; overflow: auto; scrollbar-width: thin; scrollbar-color: #91aaa4 var(--background); }
 }
+
+.project-sidebar-link { display: block; margin-top: .5rem; padding: .5rem .4rem; border-radius: .4rem; font-weight: 650; }
+.project-sidebar-link[aria-current="page"], .project-sidebar-link:hover { background: var(--tint); color: var(--primary); }
+.project-checklist { display: grid; gap: .5rem; margin-top: .75rem; }
+.project-checklist .choice { align-items: start; overflow-wrap: anywhere; }
+.project-checklist input { margin-top: .3rem; }

@@ -1,0 +1,94 @@
+{
+  "core-java": [
+    "introduction",
+    "jdk-jre-jvm",
+    "first-program",
+    "tokens",
+    "variables",
+    "operators",
+    "type-casting",
+    "conditions",
+    "loops",
+    "arrays",
+    "strings",
+    "methods",
+    "oop",
+    "exceptions",
+    "collections",
+    "java-8",
+    "threads",
+    "jdbc"
+  ],
+  "sql": [
+    "select",
+    "joins",
+    "aggregates",
+    "transactions",
+    "windows",
+    "indexes"
+  ],
+  "spring-boot": [
+    "setup",
+    "rest",
+    "validation",
+    "testing",
+    "configuration",
+    "errors"
+  ],
+  "ai-assisted-development": [
+    "requirements",
+    "review",
+    "verification",
+    "delivery",
+    "rubric",
+    "minimal-change"
+  ],
+  "git": [
+    "commits",
+    "branches",
+    "review",
+    "history",
+    "ignore",
+    "ranges"
+  ],
+  "linux": [
+    "shell",
+    "pipes",
+    "permissions",
+    "quoting",
+    "streams",
+    "fields"
+  ],
+  "networking": [
+    "addresses",
+    "http",
+    "diagnosis",
+    "timing",
+    "cache",
+    "retry"
+  ],
+  "web": [
+    "structure",
+    "layout",
+    "forms",
+    "focus",
+    "media",
+    "images"
+  ],
+  "javascript": [
+    "values",
+    "functions",
+    "async",
+    "totals",
+    "groups",
+    "immutability"
+  ],
+  "python": [
+    "values",
+    "collections",
+    "files",
+    "tests",
+    "generators",
+    "records"
+  ]
+}

@@ -8,3 +8,16 @@ dist/
 .env
 .env.*
 !.env.example
+
+dist-server/
+
+backend/target/
+
+.attach_pid*
+/data/
+/backend/data/
+/.runtime-assets/
+
+.idea/
+*.iml
+/target/

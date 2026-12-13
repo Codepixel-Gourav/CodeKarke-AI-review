@@ -1,0 +1,24 @@
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const output = 'target/CodeKarke-AI'
+mkdirSync(output, { recursive: true })
+copyFileSync('backend/target/codekarke-backend-0.1.0.jar', join(output, 'CodeKarke.jar'))
+copyFileSync('.env.example', join(output, 'env.example.txt'))
+writeFileSync(join(output, 'Start-CodeKarke.cmd'), [
+  '@echo off', 'cd /d "%~dp0"', 'echo Open http://127.0.0.1:8080 when Spring Boot has started.',
+  'java -jar CodeKarke.jar', 'if errorlevel 1 pause', '',
+].join('\r\n'))
+writeFileSync(join(output, 'README.txt'), `CodeKarke AI | Local app
+
+Install Java 17 or 21, then extract this entire archive to a writable folder.
+Windows users can double-click Start-CodeKarke.cmd.
+On any platform, run java -jar CodeKarke.jar in this folder.
+After startup visit http://127.0.0.1:8080 and open My learning to sign up.
+Press Ctrl+C in the terminal to stop the app.
+
+Keep the data folder when upgrading. It contains accounts and learning progress.
+The local app works without AI credentials. For live tutoring, copy env.example.txt
+to .env beside CodeKarke.jar, set GROQ_API_KEY privately, and restart.
+Keep this folder private. Never share your .env or data folder.
+`)

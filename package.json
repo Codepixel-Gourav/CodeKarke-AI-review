@@ -12,18 +12,35 @@
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "test": "playwright test",
-    "test:pages": "playwright test --config playwright.pages.config.ts"
+    "test:pages": "playwright test --config playwright.pages.config.ts",
+    "build:server": "npm run typecheck && vite build --base / --outDir dist-server",
+    "start": "java -jar backend/target/codekarke-backend-0.1.0.jar",
+    "test:server": "node scripts/maven.mjs test",
+    "package:server": "node scripts/maven.mjs package",
+    "test:server:browser": "playwright test --config playwright.server.config.ts",
+    "test:smoke-load": "node scripts/smoke-load.mjs",
+    "predev": "node scripts/runtime-assets.mjs",
+    "prebuild": "node scripts/runtime-assets.mjs",
+    "prebuild:server": "node scripts/runtime-assets.mjs",
+    "build:full": "npm run build:server && npm run package:server",
+    "start:full": "npm run build:full && npm start"
   },
   "dependencies": {
+    "@antonz/python-wasi": "^3.12.0",
+    "@live-codes/java-wasm": "^0.1.0",
+    "@runno/wasi": "^0.10.3",
     "lucide-react": "^1.89.0",
+    "quickjs-emscripten": "^0.32.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sql.js": "^1.17.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "^1.16.1",
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",

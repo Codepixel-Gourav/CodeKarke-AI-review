@@ -1,20 +1,24 @@
+import { lessonCode } from '../lab/lesson'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, Lock, Menu } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Menu } from 'lucide-react'
 import { Brand } from '../Brand'
-import { topics, upcoming } from './curriculum'
-import { Lesson } from './Lesson'
+import { Project } from '../courses/Project'
+import { tutorHref } from '../tutor/routes'
+import { projects } from '../courses/projects'
+import type { CourseDefinition } from '../courses/catalog'
+import { GuidedTopic, Lesson } from './Lesson'
 import { progressPercentage, useCourseProgress } from './progress'
 import { courseHref, topicHref } from './routes'
 import './course.css'
 
 const chapterNumber = (index: number) => String(index + 1).padStart(2, '0')
 
-function Roadmap({ active, completed, onNavigate }: { active?: string; completed: string[]; onNavigate: () => void }) {
+function Roadmap({ course, active, completed, onNavigate }: { course: CourseDefinition; active?: string; completed: string[]; onNavigate: () => void }) {
   return (
     <ol className="chapter-list">
-      {topics.map(({ id, title }, index) => (
+      {course.lessons.map(({ id, title }, index) => (
         <li key={id}>
-          <a href={topicHref(id)} aria-current={active === id ? 'page' : undefined} onClick={onNavigate}>
+          <a href={topicHref(course.id, id)} aria-current={active === id ? 'page' : undefined} onClick={onNavigate}>
             <span className="chapter-number" aria-hidden="true">{chapterNumber(index)}</span>
             <span>{title}</span>
             {completed.includes(id) && <span className="chapter-status" title="Completed">
@@ -23,27 +27,27 @@ function Roadmap({ active, completed, onNavigate }: { active?: string; completed
           </a>
         </li>
       ))}
-      {upcoming.map((title, index) => (
-        <li key={title} className="chapter-upcoming">
-          <span className="chapter-number" aria-hidden="true">{chapterNumber(index + topics.length)}</span>
-          <span>{title}</span><span className="chapter-status"><Lock size={13} aria-hidden="true" /> Upcoming</span>
-        </li>
-      ))}
     </ol>
   )
 }
 
-export default function Course({ topicId }: { topicId: string }) {
+export default function Course({ course, topicId }: { course: CourseDefinition; topicId: string }) {
+  const topics = course.lessons
+  const overview = courseHref(course.id)
+  const projectHref = topicHref(course.id, 'project')
+  const isProject = topicId === 'project'
+  const project = projects[course.id]
   const index = topics.findIndex((topic) => topic.id === topicId)
   const topic = topics[index]
+  const runnable = topic && lessonCode(course, topic)
   const previous = topics[index - 1]
   const next = topics[index + 1]
   const [menuOpen, setMenuOpen] = useState(false)
   const main = useRef<HTMLElement>(null)
   const sidebar = useRef<HTMLElement>(null)
-  const { progress, storageError, toggleCompleted, saveScore, reset } = useCourseProgress(topic?.id)
+  const { progress, storageError, toggleCompleted, saveScore, reset } = useCourseProgress(course, topic?.id)
   const completed = topic ? progress.completed.includes(topic.id) : false
-  const percentage = progressPercentage(progress.completed.length)
+  const percentage = progressPercentage(progress.completed.length, topics.length)
   const remaining = topics.length - progress.completed.length
 
   useEffect(() => {
@@ -63,9 +67,9 @@ export default function Course({ topicId }: { topicId: string }) {
   }, [topicId, menuOpen])
 
   function resetProgress() {
-    if (!window.confirm('Reset your completed lessons, last visited lesson, and Core Java quiz scores?')) return
+    if (!window.confirm(`Reset your completed lessons, last visited lesson, and ${course.title} quiz scores?`)) return
     reset()
-    window.location.hash = courseHref
+    window.location.hash = overview
   }
 
   const progressPanel = (
@@ -79,7 +83,7 @@ export default function Course({ topicId }: { topicId: string }) {
 
   return (
     <div className="java-course">
-      <a className="skip-link" href={topic ? topicHref(topic.id) : courseHref} onClick={(event) => {
+      <a className="skip-link" href={topic ? topicHref(course.id, topic.id) : isProject ? projectHref : overview} onClick={(event) => {
         event.preventDefault()
         main.current?.focus()
       }}>Skip to lesson content</a>
@@ -88,7 +92,7 @@ export default function Course({ topicId }: { topicId: string }) {
           <Brand />
           <nav aria-label="Course links">
             <a className="course-back" href="#courses"><ArrowLeft size={16} aria-hidden="true" /> All courses</a>
-            <a className="course-brand" href={courseHref}>Course overview</a>
+            <a className="course-brand" href={overview}>Course overview</a>
           </nav>
         </div>
       </header>
@@ -99,14 +103,16 @@ export default function Course({ topicId }: { topicId: string }) {
             onClick={() => setMenuOpen(!menuOpen)}><Menu size={18} aria-hidden="true" /> Chapters</button>
           <nav id="java-chapters" className={menuOpen ? 'chapters is-open' : 'chapters'} aria-label="Course chapters">
             <h2>Chapters</h2>
-            <Roadmap active={topic?.id} completed={progress.completed} onNavigate={() => setMenuOpen(false)} />
+            <Roadmap course={course} active={topic?.id} completed={progress.completed} onNavigate={() => setMenuOpen(false)} />
+            <a className="project-sidebar-link" href={projectHref} aria-current={isProject ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}>Course project</a>
           </nav>
         </aside>
 
         <main ref={main} className="course-main" tabIndex={-1}>
           {topic && <nav className="lesson-breadcrumbs" aria-label="Breadcrumb">
             <a href="#courses">Courses</a><span aria-hidden="true">/</span>
-            <a href={courseHref}>Core Java</a><span aria-hidden="true">/</span>
+            <a href={overview}>{course.title}</a><span aria-hidden="true">/</span>
             <span aria-current="page">{topic.title}</span>
           </nav>}
           {topic ? (
@@ -114,10 +120,14 @@ export default function Course({ topicId }: { topicId: string }) {
               <div className="course-title">
                 <p>Topic {chapterNumber(index)}</p>
                 <h1>{topic.title}</h1>
+                {runnable && <a className="course-button outline" href={runnable.href}>Try in playground</a>}
+                <a className="course-button outline" href={tutorHref(course.id, topic.id)}>Learn with AI Tutor</a>
               </div>
               {progressPanel}
               <div className="lesson-content">
-                <Lesson key={topic.id} topic={topic} score={progress.scores[topic.id]} onScore={(score) => saveScore(topic.id, score)} />
+                {'objectives' in topic
+                  ? <Lesson key={topic.id} topic={topic} score={progress.scores[topic.id]} onScore={(score) => saveScore(topic.id, score)} />
+                  : <GuidedTopic key={topic.id} topic={topic} language={course.language} score={progress.scores[topic.id]} onScore={(score) => saveScore(topic.id, score)} />}
               </div>
               <div className="lesson-controls">
                 <button type="button" className="course-button" aria-pressed={completed} onClick={() => toggleCompleted(topic.id)}>
@@ -125,43 +135,51 @@ export default function Course({ topicId }: { topicId: string }) {
                 </button>
                 <nav aria-label="Topic navigation">
                   {previous
-                    ? <a className="course-button outline" href={topicHref(previous.id)}><ArrowLeft size={16} aria-hidden="true" /><span>Previous Topic<small>{previous.title}</small></span></a>
+                    ? <a className="course-button outline" href={topicHref(course.id, previous.id)}><ArrowLeft size={16} aria-hidden="true" /><span>Previous Topic<small>{previous.title}</small></span></a>
                     : <button type="button" className="course-button outline" disabled>Previous Topic</button>}
                   {next
-                    ? <a className="course-button outline" href={topicHref(next.id)}><span>Next Topic<small>{next.title}</small></span><ArrowRight size={16} aria-hidden="true" /></a>
-                    : <button type="button" className="course-button outline" disabled>Next Topic</button>}
+                    ? <a className="course-button outline" href={topicHref(course.id, next.id)}><span>Next Topic<small>{next.title}</small></span><ArrowRight size={16} aria-hidden="true" /></a>
+                    : <a className="course-button outline" href={projectHref}>Open course project <ArrowRight size={16} aria-hidden="true" /></a>}
                 </nav>
               </div>
+            </>
+          ) : isProject ? (
+            <>
+              <div className="course-title">
+                <p>Course project</p>
+                <h1>{project.title}</h1>
+                <p>{project.goal}</p>
+              </div>
+              {progressPanel}
+              <Project course={course} completedLessons={progress.completed.length} />
             </>
           ) : (
             <>
               <div className="course-title dashboard-title">
-                <h1>Core Java</h1>
-                <p>Write and run your first Java program. Then practice storing values, working with operators, and converting between types.</p>
-                <a className="course-button" href={topicHref(progress.last ?? topics[0].id)}>
-                  Continue Learning <ArrowRight size={17} aria-hidden="true" />
+                <h1>{course.title}</h1>
+                {topicId && <p role="status">Lesson not found. Choose a lesson from Chapters.</p>}
+                <p>{course.description}</p>
+                <a className="course-button" href={remaining === 0 ? projectHref : topicHref(course.id, progress.last ?? topics[0].id)}>
+                  {remaining === 0 ? "Go to course project" : "Continue Learning"} <ArrowRight size={17} aria-hidden="true" />
                 </a>
               </div>
               {progressPanel}
               <section className="lesson-section">
-                <h2>Learning roadmap</h2>
-                <ol className="roadmap-stages">
-                  <li><span className="roadmap-marker" aria-hidden="true">1</span><div><strong>Get Java running</strong><p>Learn how Java runs, set up the tools, and write your first program.</p></div></li>
-                  <li><span className="roadmap-marker" aria-hidden="true">2</span><div><strong>Practice the basics</strong><p>Read the parts of a Java statement. Work with variables, operators, and type conversions.</p></div></li>
-                  <li><span className="roadmap-marker" aria-hidden="true"><Lock size={15} /></span><div><strong>Upcoming topics</strong><p>Explore conditions, loops, arrays, methods, object-oriented programming (OOP), and more as lessons become available.</p></div></li>
-                </ol>
+                <h2>Course project</h2>
+                <p>{project.goal}</p>
+                <a className="course-button outline" href={projectHref}>Open course project <ArrowRight size={16} aria-hidden="true" /></a>
               </section>
               <section className="lesson-section">
                 <h2>Completed lessons</h2>
                 {progress.completed.length ? <ul>{topics.filter(({ id }) => progress.completed.includes(id)).map(({ id, title }) => (
-                  <li key={id}><a href={topicHref(id)}>{title}</a></li>
+                  <li key={id}><a href={topicHref(course.id, id)}>{title}</a></li>
                 ))}</ul> : <p>No lessons completed yet.</p>}
               </section>
             </>
           )}
-          <div className="course-reset">
+          {!isProject && <div className="course-reset">
             <button type="button" onClick={resetProgress}>Reset progress</button>
-          </div>
+          </div>}
         </main>
       </div>
     </div>

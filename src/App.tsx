@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { availableTopicIds, courseHref, topicHref } from './java/routes'
+import { courseHref, topicHref } from './java/routes'
+import { catalog } from './courses/catalog'
 import { progressPercentage, readCourseProgress } from './java/progress'
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowRight, Check, Code2, Menu, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { tutorRoute } from './tutor/routes'
 import { Brand, brandName } from './Brand'
 import { courses, exercises, heroExercise, navigation } from './content'
 
@@ -134,27 +136,24 @@ function LearningCard({ icon: Icon, title, description, badge, children }: {
 }
 
 function CourseGrid() {
-  const { completed, last } = readCourseProgress()
-  const available = availableTopicIds.length
-
   return (
     <div className="course-grid">
-      {courses.map((course) => (
-        <LearningCard key={course.title} {...course} badge={course.difficulty}>
-          {'href' in course ? (
-            <>
-              <div className="card-progress">
-                <span>{available} lessons available</span>
-                <strong>{progressPercentage(completed.length)}%</strong>
-                <progress aria-label="Core Java progress" value={completed.length} max={available} />
-              </div>
-              <a className="hero-button primary-button" href={last ? topicHref(last) : course.href}>
-                {last ? 'Continue Learning' : 'Start Course'} <ArrowRight size={16} aria-hidden="true" />
-              </a>
-            </>
-          ) : <span className="course-status">Coming Soon</span>}
-        </LearningCard>
-      ))}
+      {courses.map(({ course, icon, difficulty }) => {
+        const { completed, last } = readCourseProgress(course)
+        const available = course.lessons.length
+        return (
+          <LearningCard key={course.id} icon={icon} title={course.title} description={course.description} badge={difficulty}>
+            <div className="card-progress">
+              <span>{available} lessons available</span>
+              <strong>{progressPercentage(completed.length, available)}%</strong>
+              <progress aria-label={`${course.title} progress`} value={completed.length} max={available} />
+            </div>
+            <a className="hero-button primary-button" href={last ? topicHref(course.id, last) : courseHref(course.id)}>
+              {last ? 'Continue Learning' : 'Start Course'} <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          </LearningCard>
+        )
+      })}
     </div>
   )
 }
@@ -190,7 +189,12 @@ function PracticeCard({ exercise }: { exercise: (typeof exercises)[number] }) {
   )
 }
 
-const CoreJavaCourse = lazy(() => import('./java/Course'))
+const Course = lazy(() => import('./java/Course'))
+const Tutor = lazy(() => import('./tutor/Tutor'))
+const Studio = lazy(() => import('./studio/Studio'))
+const Lab = lazy(() => import('./lab/Lab'))
+const Dashboard = lazy(() => import('./learning/Dashboard'))
+const Library = lazy(() => import('./library/Library'))
 
 export function App() {
   const [hash, setHash] = useState(() => window.location.hash)
@@ -200,7 +204,8 @@ export function App() {
     return () => window.removeEventListener('hashchange', updateHash)
   }, [])
 
-  const isCourse = hash === courseHref || hash.startsWith(`${courseHref}/`)
+  const course = catalog.find(({ id }) => hash === courseHref(id) || hash.startsWith(`${courseHref(id)}/`))
+  const isCourse = Boolean(course)
 
   useEffect(() => {
     if (!isCourse && hash.startsWith('#') && window.location.hash === hash) {
@@ -208,8 +213,24 @@ export function App() {
     }
   }, [isCourse, hash])
 
-  return isCourse
-    ? <Suspense fallback={<p className="container-shell">Loading Core Java…</p>}><CoreJavaCourse topicId={hash.slice(courseHref.length + 1)} /></Suspense>
+  if (hash === tutorRoute || hash.startsWith(`${tutorRoute}?`)) {
+    return <Suspense fallback={<p className="container-shell">Loading AI Tutor…</p>}><Tutor key={hash} hash={hash} /></Suspense>
+  }
+
+  if (hash === "#/studio") return <Suspense fallback={<p>Loading editor…</p>}><Studio /></Suspense>
+  if (hash === "#/lab" || hash.startsWith("#/lab?")) return <Suspense fallback={<p>Loading playground…</p>}><Lab key={hash} hash={hash} /></Suspense>
+  if (hash === '#/library') {
+    return <Suspense fallback={<p className="container-shell">Loading courses…</p>}><Library /></Suspense>
+  }
+
+  if (hash === '#/learning') {
+    return <Suspense fallback={<p className="container-shell">Loading your progress…</p>}><Dashboard /></Suspense>
+  }
+
+  return course
+    ? <Suspense fallback={<p className="container-shell">Loading {course.title}…</p>}>
+        <Course key={course.id} course={course} topicId={hash.slice(courseHref(course.id).length + 1)} />
+      </Suspense>
     : <Homepage />
 }
 
@@ -221,12 +242,14 @@ function Homepage() {
       <main id="main" tabIndex={-1}>
         <Hero />
         <section id="courses" className="section-block container-shell" aria-labelledby="courses-title">
-          <SectionHeading id="courses-title" title="Courses">From Java basics to building with AI, see what’s coming next.</SectionHeading>
+          <SectionHeading id="courses-title" title="Courses">Choose a course and practice each topic with examples, assignments and quizzes.</SectionHeading>
           <CourseGrid />
+          <a className="hero-button outline-button mt-5" href="#/library">Browse all courses <ArrowRight size={16} aria-hidden="true" /></a>
         </section>
         <section id="practice" className="practice-section" aria-labelledby="practice-title">
           <div className="section-block container-shell">
             <SectionHeading id="practice-title" title="Practice your skills">Try a short exercise and get feedback as you go.</SectionHeading>
+            <a className="hero-button outline-button" href="#/lab">Open code playground</a>
             <div className="grid items-start gap-4 md:grid-cols-3">
               {exercises.map((exercise) => <PracticeCard key={exercise.title} exercise={exercise} />)}
             </div>

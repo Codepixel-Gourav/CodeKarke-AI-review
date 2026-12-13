@@ -39,7 +39,7 @@ test('loads the homepage and follows the desktop navigation', async ({ page }) =
   await expect(page).toHaveURL(/#practice$/)
   await startLearning.click()
   await expect(page).toHaveURL(/#courses$/)
-  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(3)
+  await expect(page.getByRole('link', { name: 'Start Course', exact: true })).toHaveCount(4)
 
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
   for (const [label, id] of [['Practice', 'practice'], ['Courses', 'courses'], ['About', 'about'], ['Home', 'home']]) {

@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - learning:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      ADMIN_LEARNER_ID: ${ADMIN_LEARNER_ID:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      SECURE_COOKIES: ${SECURE_COOKIES:-true}
+      DB_URL: ${DB_URL:-jdbc:h2:file:./data/codekarke}
+      DB_USER: ${DB_USER:-sa}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+volumes:
+  learning:

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, Clipboard, RotateCcw, TriangleAlert, X } from 'lucide-react'
+import type { GuidedLesson } from '../courses/guided'
 import { javaProgram, type Topic } from './types'
 
 function highlightJava(code: string) {
@@ -13,7 +14,7 @@ function highlightJava(code: string) {
   })
 }
 
-function CodeBlock({ code, label = 'Java code' }: { code: string; label?: string }) {
+function CodeBlock({ code, label = 'Java code', language = 'java' }: { code: string; label?: string; language?: string }) {
   const [feedback, setFeedback] = useState('')
 
   async function copy() {
@@ -31,7 +32,7 @@ function CodeBlock({ code, label = 'Java code' }: { code: string; label?: string
         <span>{label}</span>
         <button type="button" onClick={copy} aria-label={`Copy Code: ${label}`}><Clipboard size={15} aria-hidden="true" /> Copy Code</button>
       </div>
-      <pre tabIndex={0} aria-label={label}><code>{/^(java|javac)\s/.test(code) ? code : highlightJava(code)}</code></pre>
+      <pre tabIndex={0} aria-label={label}><code>{language === 'java' && !/^(java|javac)\s/.test(code) ? highlightJava(code) : code}</code></pre>
       <div role="status">{feedback}</div>
     </div>
   )
@@ -199,6 +200,22 @@ export function Lesson({ topic, score, onScore }: { topic: Topic; score?: number
       </LessonSection>
       <LessonSection title="Topic quiz"><Quiz questions={topic.quiz} savedScore={score} onScore={onScore} /></LessonSection>
       <LessonSection title="Practical assignment"><p>{topic.assignment}</p></LessonSection>
+    </>
+  )
+}
+
+export function GuidedTopic({ topic, language, score, onScore }: {
+  topic: GuidedLesson; language: string; score?: number; onScore: (score: number) => void
+}) {
+  return (
+    <>
+      <LessonSection title="Concept"><p>{topic.explanation}</p></LessonSection>
+      <LessonSection title="Worked example">
+        <CodeBlock code={topic.example} language={language} label="Worked example code" />
+        <p>{topic.walkthrough}</p>
+      </LessonSection>
+      <LessonSection title="Practical assignment"><p>{topic.assignment}</p></LessonSection>
+      <LessonSection title="Topic quiz"><Quiz questions={topic.quiz} savedScore={score} onScore={onScore} /></LessonSection>
     </>
   )
 }

@@ -4,9 +4,26 @@ Learn by Doing. Build with AI.
 
 CodeKarke AI helps college students, freshers, and job seekers build coding skills and prepare for their first tech role. Start by predicting the output of a Java snippet, then try a debugging exercise or a short quiz.
 
-Core Java, SQL, Spring Boot, and AI-Assisted Development courses are coming soon.
+## Start here
 
-## Run locally
+To run a tested build, sign in to GitHub and open [review branch builds](https://github.com/Naman-coder/CodeKarke-AI/actions/workflows/deploy.yml?query=branch%3Areview). Choose a successful run, download **CodeKarke-AI** under Artifacts and extract it. With Java 17 or 21 installed, double-click **Start-CodeKarke.cmd** on Windows or run `java -jar CodeKarke.jar` from the extracted directory. Open http://127.0.0.1:8080. Keep the terminal open and use Ctrl+C to stop. The package contains the React site and Spring Boot backend. The source code lives in the repository.
+
+To edit the project, open the repository's [root pom.xml](pom.xml) in IntelliJ. Java sources are in [backend/src/main/java/com/codekarke/learning](backend/src/main/java/com/codekarke/learning), the entry point is [CodeKarkeApplication.java](backend/src/main/java/com/codekarke/learning/CodeKarkeApplication.java) and the React frontend is in [src](src).
+
+## Courses
+
+The bundled library contains 10 courses, 72 lessons, 100 quiz questions and 10 capstones. Each capstone includes an optional advanced challenge. Supported Java, Python, SQL and JavaScript lessons include a **Try in playground** link that loads the example without running it automatically.
+
+- **Core Java** covers 18 chapters, from the first program through collections, Java 8, threading and JDBC.
+- **SQL** covers selecting data, joins, aggregation and transactions with a local SQLite task database.
+- **Spring Boot** walks through creating, validating and testing a Java task API.
+- **AI-Assisted Development** covers prompting, reviewing suggestions, writing checks and delivering a small change.
+
+The [course library](#course-library-and-publishing) also includes Git, Linux, Networking and HTTP, HTML/CSS and accessibility, JavaScript, and Python. It supports searching course and lesson titles and filtering by category and level.
+
+My learning brings together lesson progress, quiz activity, project milestones and shortcuts to the next lesson and its AI Tutor. Every course includes examples, quizzes and a capstone project with a saved milestone checklist and verification steps. Completion, the last visited lesson and quiz scores are saved per course in the current browser. Run Java and Spring Boot examples locally with the tools described in the lessons. The AI course uses guided examples and does not need an API key.
+
+## Frontend development with Vite
 
 Use Node.js 24 LTS with the npm version that comes with it. Check your version with `node --version`.
 
@@ -26,3 +43,52 @@ Run `npx playwright install chromium` once, then run `npm test`. Playwright star
 3. Find the published URL in the deployment job. The expected project URL is [naman-coder.github.io/CodeKarke-AI/](https://naman-coder.github.io/CodeKarke-AI/).
 
 To verify the deployment path locally, run `npm run build` followed by `npm run test:pages`. For a manual preview, run `npm run preview` and open the printed URL under `/CodeKarke-AI/`. Regular development with `npm run dev` still uses `/`.
+
+## Run the Java backend in IntelliJ IDEA
+
+The backend is a Spring Boot 4 Maven project. Use JDK 17 or newer.
+
+1. In IntelliJ IDEA, open the root `pom.xml` as a project and let Maven import the `codekarke-backend` module. If you opened the folder earlier, right-click the root POM and select **Add as Maven Project**.
+2. Set the Project SDK to JDK 17 or 21. Choose the shared **CodeKarke Backend** run configuration or run `CodeKarkeApplication` from `backend/src/main/java/com/codekarke/learning`. The backend listens on `http://127.0.0.1:8080`.
+3. In a terminal at the repository root, run `npm ci` and `npm run dev`. Open the URL printed by Vite. Vite forwards API requests to Spring Boot. Use the repository root as the Java working directory for a consistent database path and .env location.
+
+Set `GROQ_API_KEY` in your server environment, or copy `.env.example` to `.env` in the working directory where you start Spring Boot. For Docker Compose, keep the ignored `.env` beside compose.yaml. Restart the backend after changing the key. Never use a VITE-prefixed variable for a provider secret.
+
+Groq uses the Chat Completions endpoint with `GROQ_MODEL=openai/gpt-oss-20b` by default. If the Groq key is absent, `OPENAI_API_KEY` and optional `OPENAI_MODEL` enable the OpenAI Responses API. A configured Groq key takes precedence. A failed request is never forwarded to another provider. The tutor displays the provider before sending the selected topic and up to nine recent messages. It keeps conversation history in the current page. The lesson library and capstones work without an API key. When live tutoring is unavailable, guided practice uses the selected lesson’s worked example, quiz feedback and assignment.
+
+## Build and run the full application
+
+Use Node.js 24 LTS and JDK 17 or 21 with JAVA_HOME configured. The Maven Wrapper downloads the pinned Maven distribution on first use. From the repository root run these commands.
+
+```sh
+npm ci
+npm run start:full
+```
+
+Use `npm run build:full` to build without starting or `npm start` to restart an existing build. The Maven build packages the built React frontend and the Java backend into `backend/target/codekarke-backend-0.1.0.jar`. Open `http://127.0.0.1:8080` for the full app. Configure `HOST` and `PORT` in the server environment as needed. `GET /healthz` is available for health checks. For hosting, terminate HTTPS at ingress, preserve the public Host header, and apply authenticated or cost-controlled access before exposing the live tutor publicly.
+
+Run `npm run test:server` for the Java API tests. Run `npm run test:server:browser` after packaging to run the browser tests against the Java server. The tutor tests mock the AI response and require no API credentials. GitHub Pages serves the static learning features. For the live tutor use the Spring Boot deployment.
+
+## Course library and publishing
+
+Open **Browse all courses** on the homepage to search the published library. Maintain new lessons in a module under `src/courses/` and keep unpublished material outside the registered catalog. Register a course and its learning level and category in `src/courses/catalog.ts`, and define the capstone in `src/courses/projects.ts`. Keep existing course, lesson and milestone IDs stable so learner progress stays linked to the right content. Run `node scripts/lesson-ids.mjs` after changing bundled lesson IDs and commit the updated ranking manifest. Run `npm test` for publication integrity and browser checks before publishing. See [production readiness](docs/production.md) for the current launch gates.
+
+## Student accounts
+
+Run the Spring Boot application and open **My learning → New here? Create account**. Choose a username (3–32 letters, digits or underscores) and a password of 12–128 characters. Edit your display name and learning goal in My learning. Signing in loads the latest saved lessons, scores and project milestones. Guest progress stays in the current browser. GitHub Pages supports guest study only.
+
+The server creates a file database under `./data/codekarke` relative to its working directory. Keep this directory on a persistent disk. No external account or database setup is needed. For PostgreSQL, supply `DB_URL` (a JDBC URL), `DB_USER` and `DB_PASSWORD` to Spring Boot. Startup creates missing tables. Changing the connection does not migrate existing records.
+
+Use HTTPS and secure session cookies for a hosted server. Sessions expire on server restart. Wait for saves before closing the tab. A stale edit will show a warning instead of overwriting another device's newer record. If a save is interrupted, keep this tab open and choose **Retry save** after reconnecting. Unsaved edits are lost on reload. Generate a single-use recovery code in My learning while signed in. Store it privately. Forgot password requires this code. Resetting invalidates existing sessions. Run `npm run test:server:browser` after packaging to test two browser sessions against an isolated in-memory database.
+
+## Practice, recognition and administration
+
+Open **Code playground** from Practice or My learning to run Java (javac and TeaVM), Python 3.12 (WASI), JavaScript or SQLite in a fresh browser worker. Java needs a modern WasmGC browser and a Main class. Use a local development environment for Spring Boot, full JVM libraries and external Python packages. After completing every lesson and project milestone, open the certificate in My learning to print it or save a PDF. Certificates are self-reported.
+
+Signed-in students can opt into the leaderboard. See [administrator setup](docs/production.md#administrator-setup) for study notes, student access and hosted tutor limits.
+
+## Course Studio
+
+On the Spring Boot app, administrators can open **My learning → Admin panel → Open course studio**. Choose a bundled course or create a course with a stable lowercase ID, for example `data-practice`. Add or reorder lessons, write examples, set correct answers and feedback, and define a project with milestones. Save incomplete work as a draft. Publishing requires complete lessons, distinct answer choices and project checks.
+
+A later draft stays separate from the published edition. Other learners see published changes on reload. Unpublishing a custom course hides it while keeping its draft. Deleting an edition removes its draft and published version. For a bundled course both actions restore the bundled version for learners. The extended Java exercises remain in source while the editor updates the shared lesson fields. Avoid reusing IDs for unrelated content because learning progress follows IDs. GitHub Pages serves the bundled catalog only.

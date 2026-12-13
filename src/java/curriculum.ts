@@ -7,8 +7,3 @@ import { operators } from './topics/operators'
 import { casting } from './topics/casting'
 
 export const topics = [introduction, javaTools, firstProgram, tokens, variables, operators, casting]
-
-export const upcoming = [
-  'Conditional Statements', 'Loops', 'Arrays', 'Strings', 'Methods', 'OOP',
-  'Exception Handling', 'Collections Framework', 'Java 8 Features', 'Multithreading', 'JDBC',
-]

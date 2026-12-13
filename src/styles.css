@@ -91,7 +91,6 @@ progress::-webkit-progress-bar { border-radius: 1rem; background-color: #dceae5;
 progress::-webkit-progress-value { border-radius: 1rem; background-color: var(--secondary); }
 progress::-moz-progress-bar { border-radius: 1rem; background-color: var(--secondary); }
 .course-grid .hero-button { width: 100%; padding-inline: .55rem; font-size: .88rem; text-align: center; }
-.course-grid .course-status { background: #edf1ef; color: #394d48; }
 
 @media (min-width: 640px) {
   .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -104,7 +103,6 @@ progress::-moz-progress-bar { border-radius: 1rem; background-color: var(--secon
 .learning-card h3 { font-weight: 650; font-size: 1.075rem; line-height: 1.35; letter-spacing: -.018em; }
 .learning-card p { margin-top: .48rem; color: var(--muted); font-size: .925rem; line-height: 1.6; }
 .card-action { margin-top: auto; padding-top: 1rem; }
-.course-status { display: inline-block; padding: .28rem .65rem; border-radius: 1rem; background: var(--tint); color: var(--primary); font-size: .75rem; font-weight: 650; }
 .exercise summary { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; color: var(--secondary); font-size: .9rem; font-weight: 650; list-style: none; }
 .exercise summary::-webkit-details-marker { display: none; }
 .exercise[open] summary svg { transform: rotate(90deg); }
@@ -138,3 +136,9 @@ progress::-moz-progress-bar { border-radius: 1rem; background-color: var(--secon
 @media (max-width: 420px) {
   .hero-actions { flex-direction: column; }
 }
+
+.lesson-section summary { cursor: pointer; color: var(--primary); padding-block: .5rem; font-weight: 650; }
+.lesson-section details p { overflow-wrap: anywhere; }
+
+.save-warning { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; align-items: center; background: #fff4db; color: #613900; padding: .8rem 1rem; }
+.save-warning button { background: #663900; color: white; font-weight: 600; border-radius: .5rem; padding: .55rem 1rem; cursor: pointer; }
