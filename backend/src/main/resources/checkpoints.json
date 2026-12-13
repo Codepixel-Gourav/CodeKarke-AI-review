@@ -1,0 +1,56 @@
+{
+  "core-java": [
+    "model",
+    "commands",
+    "summary",
+    "storage"
+  ],
+  "sql": [
+    "schema",
+    "filter",
+    "join",
+    "transaction"
+  ],
+  "spring-boot": [
+    "create",
+    "read",
+    "errors",
+    "tests"
+  ],
+  "ai-assisted-development": [
+    "requirements",
+    "review",
+    "verify",
+    "handoff"
+  ],
+  "git": [
+    "snapshot",
+    "branch",
+    "revert"
+  ],
+  "linux": [
+    "fixture",
+    "report",
+    "verify"
+  ],
+  "networking": [
+    "health",
+    "missing",
+    "stopped"
+  ],
+  "web": [
+    "markup",
+    "layout",
+    "forms"
+  ],
+  "javascript": [
+    "model",
+    "summary",
+    "testing"
+  ],
+  "python": [
+    "fixture",
+    "group",
+    "errors"
+  ]
+}

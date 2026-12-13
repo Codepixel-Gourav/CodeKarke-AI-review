@@ -94,3 +94,36 @@ jobs:
       - name: Publish the tested artifact
         id: deployment
         uses: actions/deploy-pages@v5.0.1
+
+  windows:
+    name: Windows launcher smoke test
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v5
+        with:
+          name: CodeKarke-AI
+          path: app
+      - shell: pwsh
+        run: |
+          $process = Start-Process cmd.exe -ArgumentList '/c Start-CodeKarke.cmd' -WorkingDirectory app -PassThru
+          try {
+            foreach ($attempt in 1..60) {
+              if ($process.HasExited) { throw 'Launcher exited early' }
+              Start-Sleep 2
+              try {
+                $result = Invoke-WebRequest http://127.0.0.1:8080/healthz -TimeoutSec 3
+                if ($result.StatusCode -eq 200) { break }
+              } catch { continue }
+            }
+            if ($result.StatusCode -ne 200) { throw 'Health endpoint unavailable' }
+            Invoke-WebRequest http://127.0.0.1:8080/ -TimeoutSec 5 | Out-Null
+          } finally {
+            if (!$process.HasExited) { taskkill /PID $process.Id /T /F }
+          }

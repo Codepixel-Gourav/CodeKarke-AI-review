@@ -30,3 +30,21 @@ create table if not exists course_editions (
   published text,
   revision uuid not null
 );
+create table if not exists attempts (
+ learner uuid references learners(id), challenge date, correct boolean not null,
+ primary key(learner,challenge)
+);
+create index if not exists attempts_day on attempts(challenge,correct);
+create table if not exists discussion (
+ id uuid primary key, learner uuid not null references learners(id),
+ body varchar(800) not null, posted timestamp default current_timestamp not null
+);
+create index if not exists recent_posts on discussion(posted);
+create table if not exists awards (
+ id uuid primary key, learner uuid not null references learners(id),
+ course varchar(60) not null, recipient varchar(60) not null,
+ issued date default current_date not null, unique(learner,course)
+);
+alter table learners add column if not exists google_subject varchar(255);
+create unique index if not exists google_identity on learners(google_subject);
+alter table learners add column if not exists verified_email varchar(254);

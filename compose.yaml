@@ -11,6 +11,11 @@ services:
       - /tmp
     environment:
       ADMIN_LEARNER_ID: ${ADMIN_LEARNER_ID:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      OTP_FROM: ${OTP_FROM:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}

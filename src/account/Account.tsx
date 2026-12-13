@@ -1,3 +1,4 @@
+import { Identity } from './Identity'
 import { Community } from './Community'
 import { useContext, useState } from 'react'
 import { account } from './client'
@@ -38,6 +39,7 @@ export function Account() {
   }
 
   return <section className="account" aria-label="Student account">
+    <Identity id={user?.id} />
     {user ? <>
       <Community id={user.id} />
       <strong>@{user.username}</strong>

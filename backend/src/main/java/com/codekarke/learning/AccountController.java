@@ -31,7 +31,7 @@ class AccountController {
     record Edit(String name, String goal) {}
     record Progress(String slot, String payload, UUID revision, UUID previous) {}
 
-    private synchronized void limit(String address) {
+    synchronized void limit(String address) {
         long minute = System.currentTimeMillis() / 60000;
         if (window != minute) {
             attempts.clear();
@@ -87,6 +87,10 @@ class AccountController {
             id = users.get(0).id();
             sessionVersion = users.get(0).version();
         }
+        return establish(request,id,sessionVersion);
+    }
+
+    Object establish(HttpServletRequest request,UUID id,int sessionVersion) {
         var old = request.getSession(false);
         if (old != null) old.invalidate();
         request.getSession().setAttribute("learner", id);
