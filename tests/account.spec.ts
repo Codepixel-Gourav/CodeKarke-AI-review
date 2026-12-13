@@ -72,3 +72,20 @@ test('password recovery is single-use and expires existing sessions', async ({ r
   expect((await reset()).status()).toBe(401)
   expect((await request.post(path + '/login', { headers: guest, data: { username, password: data.password } })).ok()).toBeTruthy()
 })
+
+test('leaderboard requires consent and students cannot grant tutor access', async ({ request, baseURL }) => {
+  test.skip(!baseURL?.includes(':4175'), 'Requires packaged Spring Boot')
+  const username = 'board_' + Date.now()
+  const student = await request.post('/api/account/signup', { headers: { 'X-Student': 'guest' }, data: { username, password: 'private-test-password' } })
+  const { profile } = await student.json()
+  const headers = { 'X-Student': profile.id }
+  const action = (name: string, enabled: boolean) => request.post('/api/account/community/' + name, { headers, data: { id: profile.id, enabled } })
+  expect((await action('tutor', true)).status()).toBe(403)
+  const saved = await request.post('/api/account/progress', { headers, data: {
+    slot: 'codekarke.sql.progress.v1', payload: '{"completed":["select","joins"]}', revision: '2e24436a-d01f-4d7c-909a-458c770f9858'
+  } })
+  expect(saved.ok()).toBeTruthy()
+  expect((await (await action('view', false)).json()).ranked).toBe(false)
+  expect((await (await action('rank', true)).json()).leaders).toContainEqual({ username, lessons: 2 })
+  expect((await (await action('rank', false)).json()).leaders).not.toContainEqual({ username, lessons: 2 })
+})

@@ -129,7 +129,7 @@ class AccountController {
         return db.queryForObject("select session_version from learners where id=?", Integer.class, id);
     }
 
-    private UUID require(HttpSession session, UUID expected) {
+    UUID require(HttpSession session, UUID expected) {
         if (!expected.equals(session.getAttribute("learner")) || !version(expected).equals(session.getAttribute("version")))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         return expected;

@@ -1,3 +1,4 @@
+import { Community } from './Community'
 import { useContext, useState } from 'react'
 import { account } from './client'
 import { Student } from './Session'
@@ -36,12 +37,14 @@ export function Account() {
 
   return <section className="account" aria-label="Student account">
     {user ? <>
+      <Community id={user.id} />
       <strong>@{user.username}</strong>
       <button disabled={busy || !!active?.pending} onClick={() => {
         if (!active?.failed || confirm('Discard unsaved changes and sign out?')) void submit('/logout')
       }}>Sign out</button>
       <details>
         <summary>Edit student profile</summary>
+        <small>Account ID · {user.id}</small>
         <form onSubmit={event => { event.preventDefault(); void submit('/profile', event.currentTarget) }}>
           <label>Display name<input name="name" required maxLength={60} defaultValue={user.name} /></label>
           <label>Learning goal<input name="goal" maxLength={160} defaultValue={user.goal} placeholder="Build my first Java app" /></label>

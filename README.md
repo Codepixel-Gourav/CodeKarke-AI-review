@@ -72,3 +72,9 @@ Run the Spring Boot application and open **My learning → New here? Create acco
 The server creates a file database under `./data/codekarke` relative to its working directory. Keep this directory on a persistent disk. No external account or database setup is needed. For PostgreSQL, supply `DB_URL` (a JDBC URL), `DB_USER` and `DB_PASSWORD` to Spring Boot. Startup creates missing tables. Changing the connection does not migrate existing records.
 
 Use HTTPS and secure session cookies for a hosted server. Sessions expire on server restart. Wait for saves before closing the tab. A stale edit will show a warning instead of overwriting another device's newer record. Offline changes are not queued across reloads. Generate a single-use recovery code in My learning while signed in. Store it privately. Forgot password requires this code. Resetting invalidates existing sessions. Run `npm run test:server:browser` after packaging to test two browser sessions against an isolated in-memory database.
+
+## Practice, recognition and administration
+
+Open **Code playground** from Practice or My learning to run JavaScript with QuickJS or SQL with SQLite in an isolated browser worker. Each run uses a fresh environment. Java, Python and Spring Boot assignments still run locally. After completing every lesson and project milestone, open the certificate in My learning to print it or save a PDF. Certificates are self-reported.
+
+Signed-in students can opt into the leaderboard. See [administrator setup](docs/production.md#administrator-setup) for study notes, student access and hosted tutor limits.

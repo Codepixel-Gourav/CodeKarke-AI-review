@@ -24,6 +24,8 @@ class TutorController {
     private final ObjectMapper json;
     private final OpenAiTutorClient tutor;
     private final boolean localTutorEnabled;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private TutorAccess accounts;
     private final Semaphore activeRequests = new Semaphore(4);
     private long windowStart;
     private int requestCount;
@@ -54,7 +56,7 @@ class TutorController {
             return error(403, "Origin not allowed.");
         }
         if (!tutorPermitted(request)) {
-            return error(403, "Live tutoring requires a local session. Public tutoring is disabled on this host.");
+            return error(403, "Live tutoring requires an approved account.");
         }
         if (!tutor.isAvailable()) {
             return error(503, "The AI tutor is offline. Ask the site operator to configure the AI provider.");
@@ -74,6 +76,8 @@ class TutorController {
 
         try {
             if (!takeRequest()) return busy();
+            if (!localTutorEnabled && !accounts.allowed(request, true))
+                return error(429, "Daily tutor allowance reached. Try again tomorrow.");
             return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                     .body(Map.of("text", tutor.answer(input)));
         } catch (InterruptedException exception) {
@@ -87,7 +91,8 @@ class TutorController {
     }
 
     private boolean tutorPermitted(HttpServletRequest request) {
-        return localTutorEnabled && LOOPBACK.contains(request.getRemoteAddr())
+        if (!localTutorEnabled) return accounts != null && accounts.allowed(request, false);
+        return LOOPBACK.contains(request.getRemoteAddr())
                 && LOOPBACK.contains(request.getServerName());
     }
 

@@ -1,7 +1,7 @@
 export type Profile = { id: string, username: string, name: string, goal: string }
 export type Snapshot = { code?: string, profile?: Profile, rows?: { slot: string, payload: string, revision: string }[] }
 
-export async function account(action = '', input?: unknown, learner = 'guest'): Promise<Snapshot> {
+export async function account<T = Snapshot>(action = '', input?: unknown, learner = 'guest'): Promise<T> {
   const response = await fetch('/api/account' + action, {
     method: action ? 'POST' : 'GET',
     headers: { 'Content-Type': 'application/json', 'X-Student': learner },
@@ -17,5 +17,5 @@ export async function account(action = '', input?: unknown, learner = 'guest'): 
     if (response.status === 401) throw Error(action === '/login' ? 'Incorrect username or password.' : 'Session expired. Please reload.')
     throw Error('Account service unavailable. Check the Spring Boot server.')
   }
-  return response.headers.get('content-type')?.includes('application/json') ? response.json() : {}
+  return response.headers.get('content-type')?.includes('application/json') ? response.json() : {} as T
 }

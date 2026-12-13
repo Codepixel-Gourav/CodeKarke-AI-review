@@ -1,6 +1,12 @@
 # Production readiness
 
-CodeKarke AI serves its built course library from Spring Boot. GitHub Pages can also serve the static learning experience. Live tutor development requires the Spring Boot API and an OpenAI key in the server environment. The tutor API accepts loopback requests only. For shared environments, run with `SPRING_PROFILES_ACTIVE=production` to disable tutor access even when a key is present. Public courses remain available. Do not proxy public requests to the tutor with a loopback Host header in a local development profile.
+CodeKarke AI serves its built course library from Spring Boot. GitHub Pages can also serve the static learning experience. Live tutor development requires the Spring Boot API and an OpenAI key in the server environment. Local development limits tutoring to loopback. Always run a shared server with `SPRING_PROFILES_ACTIVE=production`. This requires a valid student session, a tutor grant and a configured server key. Leave the key unset to keep live responses off. Use HTTPS and preserve the original Host header. Do not proxy public traffic to the development profile.
+
+## Administrator setup
+
+Create the intended operator account first. Copy its UUID from **My learning → Edit student profile**. Set `ADMIN_LEARNER_ID` to that UUID in the server environment and restart. Sign in again to open **My learning → Admin panel**. An empty setting gives nobody admin access. Never grant the role based on a publicly chosen username.
+
+The administrator can search students, grant or revoke tutor access and publish study notes. Use **Study notes** to edit or remove a published note. The most recent 50 notes are displayed. The versioned course library and quizzes still ship through Git. The opt-in leaderboard uses self-reported lesson counts, so it is unsuitable for graded assessment or prizes.
 
 ## Review checks
 
@@ -13,11 +19,11 @@ Pushes to the `review` branch run frontend builds, Java packaging and browser te
 3. Add the course to the catalog once approved. Use permanent IDs for courses, lessons and project milestones. The browser uses these IDs to match saved progress.
 4. Run the automated catalog and browser checks before deploying. Roll back a release to the last known-good artifact if a published course or route breaks.
 
-The current release mechanism is Git and CI. The catalog is maintained in source, and the application has no browser-based authoring or moderation console.
+The current release mechanism is Git and CI. The catalog is maintained in source, while supplementary notes can be published from the admin panel.
 
 ## Live launch gates
 
-- Keep the course library public. Use the built-in session for progress. Require authenticated access and quotas before enabling public tutoring. The current per-process limit protects one instance and does not enforce per-account or deployment-wide quotas.
+- Keep the course library public. Use the built-in session for progress. Hosted tutor access is limited to 20 accepted attempts per approved account per database day. Provider failures count toward the allowance. The global 24 requests/minute guard is per process. Set a separate provider spending cap.
 - Provision durable storage for the Spring Boot learner database and test backup restoration. Guest progress stays in browser storage.
 - Configure HTTPS ingress, request limits, provider spending alerts, and health-based rollouts. Use `/healthz` to confirm the Spring Boot listener and synthetic checks to verify real learner flows.
 - Set traffic and latency targets and run a staging load test against the intended infrastructure. Measure frontend response latency separately from model latency. Confirm that tutor failures leave lessons and projects available.

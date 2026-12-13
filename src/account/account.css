@@ -7,3 +7,10 @@
 .account button:disabled { opacity: .6; }
 .account span { display: block; }
 .account summary { padding-block: .7rem; cursor: pointer; font-weight: 600; }
+.community { margin: 0 0 .7rem; padding: 0; border: none; }
+.community details { border-bottom: 1px solid var(--border); padding-bottom: .4rem; }
+.community article { padding-block: 1rem; }
+.community h3 { font-weight: 700; }
+.community p { white-space: pre-wrap; }
+.community form { display: grid; margin-bottom: 1rem; }
+.community textarea { width: 100%; padding: .6rem; border: 1px solid #8998ae; border-radius: .5rem; }
