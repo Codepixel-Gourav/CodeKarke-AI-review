@@ -122,6 +122,7 @@ export default function Tutor({ hash }: { hash: string }) {
             </div>
             {available === null && <p role="status">Checking tutor availability…</p>}
             {available === false && <p role="status">Live tutor is offline on this host. You can still open and work through the lesson.</p>}
+            {available === false && <Practice lesson={lesson} />}
             {available && <p id="tutor-privacy">The selected topic and recent messages are sent to OpenAI when you submit. Leave out credentials and personal data.</p>}
             {available && messages.length === 0 && (
               <div className="tutor-starters">
@@ -152,4 +153,30 @@ export default function Tutor({ hash }: { hash: string }) {
       </main>
     </div>
   )
+}
+
+function Practice({ lesson }: { lesson: typeof catalog[number]['lessons'][number] }) {
+  const [index, setIndex] = useState(0)
+  const [answer, setAnswer] = useState<number | null>(null)
+  const [question, choices, correct, feedback] = lesson.quiz[index]
+  return <section className="practice" aria-label="Guided practice">
+    <h3>Guided practice</h3>
+    <p>{'what' in lesson ? lesson.what : lesson.explanation}</p>
+    <details>
+      <summary>Show worked example</summary>
+      <pre><code>{typeof lesson.example === 'string' ? lesson.example : lesson.example.lines.map(([line]) => line).join('\n')}</code></pre>
+      <p>{'walkthrough' in lesson ? lesson.walkthrough : lesson.example.output}</p>
+    </details>
+    <h4>{question}</h4>
+    <div className="tutor-starters">
+      {choices.map((choice, i) => <button type="button" className="hero-button outline-button" key={choice}
+        aria-pressed={answer === i} onClick={() => setAnswer(i)}>{choice}</button>)}
+    </div>
+    <p aria-live="polite">{answer !== null && <>
+      <strong>{answer === correct ? 'Correct. ' : 'Try again. '}</strong>{feedback}
+    </>}</p>
+    {answer === correct && (index + 1 < lesson.quiz.length
+      ? <button className="hero-button primary-button" onClick={() => { setIndex(index + 1); setAnswer(null) }}>Next question</button>
+      : <p><strong>Now try this</strong> {lesson.assignment}</p>)}
+  </section>
 }

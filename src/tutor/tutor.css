@@ -23,3 +23,10 @@
 .tutor-error { color: #8e2415; }
 .tutor-panel button:disabled { opacity: .55; }
 @media (max-width: 720px) { .tutor-layout { grid-template-columns: minmax(0, 1fr); } }
+.practice { margin-top: 1rem; overflow-wrap: anywhere; }
+.practice h3, .practice h4 { font-weight: 700; margin-block: .75rem .4rem; }
+.practice summary { cursor: pointer; color: var(--primary); font-weight: 650; margin-block: .75rem; }
+.practice pre { overflow-x: auto; background: var(--editor); color: white; padding: .9rem; border-radius: .5rem; margin-bottom: .6rem; }
+.practice button { max-width: 100%; white-space: normal; }
+.practice button[aria-pressed=true] { background: var(--tint); }
+.practice p { margin-bottom: .7rem; }
