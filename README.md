@@ -4,6 +4,12 @@ Learn by Doing. Build with AI.
 
 CodeKarke AI helps college students, freshers, and job seekers build coding skills and prepare for their first tech role. Start by predicting the output of a Java snippet, then try a debugging exercise or a short quiz.
 
+## Start here
+
+To run a tested build, sign in to GitHub and open [review branch builds](https://github.com/Codepixel-Gourav/CodeKarke-AI-review/actions/workflows/deploy.yml?query=branch%3Areview). Choose a successful run, download **CodeKarke-AI** under Artifacts and extract it. With Java 17 or 21 installed, double-click **Start-CodeKarke.cmd** on Windows or run `java -jar CodeKarke.jar` from the extracted directory. Open http://127.0.0.1:8080. Keep the terminal open and use Ctrl+C to stop. The package contains the React site and Spring Boot backend. The source code lives in the repository.
+
+To edit the project, open the repository's [root pom.xml](pom.xml) in IntelliJ. Java sources are in [backend/src/main/java/com/codekarke/learning](backend/src/main/java/com/codekarke/learning), the entry point is [CodeKarkeApplication.java](backend/src/main/java/com/codekarke/learning/CodeKarkeApplication.java) and the React frontend is in [src](src).
+
 ## Courses
 
 The bundled library contains 10 courses, 72 lessons, 100 quiz questions and 10 capstones. Each capstone includes an optional advanced challenge. Supported Java, Python, SQL and JavaScript lessons include a **Try in playground** link that loads the example without running it automatically.
@@ -17,7 +23,7 @@ The [course library](#course-library-and-publishing) also includes Git, Linux, N
 
 My learning brings together lesson progress, quiz activity, project milestones and shortcuts to the next lesson and its AI Tutor. Every course includes examples, quizzes and a capstone project with a saved milestone checklist and verification steps. Completion, the last visited lesson and quiz scores are saved per course in the current browser. Run Java and Spring Boot examples locally with the tools described in the lessons. The AI course uses guided examples and does not need an API key.
 
-## Run locally
+## Frontend development with Vite
 
 Use Node.js 24 LTS with the npm version that comes with it. Check your version with `node --version`.
 
@@ -42,9 +48,9 @@ To verify the deployment path locally, run `npm run build` followed by `npm run 
 
 The backend is a Spring Boot 4 Maven project. Use JDK 17 or newer.
 
-1. In IntelliJ IDEA, open `backend/pom.xml` as a project and let Maven import it.
-2. Set the Project SDK to JDK 17 or newer and run `CodeKarkeApplication` from `backend/src/main/java/com/codekarke/learning`. The backend listens on `http://127.0.0.1:8080`.
-3. In a terminal at the repository root, run `npm ci` and `npm run dev`. Open the URL printed by Vite. Vite forwards tutor API requests to Spring Boot.
+1. In IntelliJ IDEA, open the root `pom.xml` as a project and let Maven import the `codekarke-backend` module. If you opened the folder earlier, right-click the root POM and select **Add as Maven Project**.
+2. Set the Project SDK to JDK 17 or 21. Choose the shared **CodeKarke Backend** run configuration or run `CodeKarkeApplication` from `backend/src/main/java/com/codekarke/learning`. The backend listens on `http://127.0.0.1:8080`.
+3. In a terminal at the repository root, run `npm ci` and `npm run dev`. Open the URL printed by Vite. Vite forwards API requests to Spring Boot. Use the repository root as the Java working directory for a consistent database path and .env location.
 
 Set `GROQ_API_KEY` in your server environment, or copy `.env.example` to `.env` in the working directory where you start Spring Boot. For Docker Compose, keep the ignored `.env` beside compose.yaml. Restart the backend after changing the key. Never use a VITE-prefixed variable for a provider secret.
 
@@ -52,16 +58,14 @@ Groq uses the Chat Completions endpoint with `GROQ_MODEL=openai/gpt-oss-20b` by 
 
 ## Build and run the full application
 
-Use Node.js 24 LTS, Maven 3.9 and JDK 17 or newer. From the repository root:
+Use Node.js 24 LTS and JDK 17 or 21 with JAVA_HOME configured. The Maven Wrapper downloads the pinned Maven distribution on first use. From the repository root run these commands.
 
 ```sh
 npm ci
-npm run build:server
-npm run package:server
-npm start
+npm run start:full
 ```
 
-The Maven build packages the built React frontend and the Java backend into `backend/target/codekarke-backend-0.1.0.jar`. Open `http://127.0.0.1:8080` for the full app. Configure `HOST` and `PORT` in the server environment as needed. `GET /healthz` is available for health checks. For hosting, terminate HTTPS at ingress, preserve the public Host header, and apply authenticated or cost-controlled access before exposing the live tutor publicly.
+Use `npm run build:full` to build without starting or `npm start` to restart an existing build. The Maven build packages the built React frontend and the Java backend into `backend/target/codekarke-backend-0.1.0.jar`. Open `http://127.0.0.1:8080` for the full app. Configure `HOST` and `PORT` in the server environment as needed. `GET /healthz` is available for health checks. For hosting, terminate HTTPS at ingress, preserve the public Host header, and apply authenticated or cost-controlled access before exposing the live tutor publicly.
 
 Run `npm run test:server` for the Java API tests. Run `npm run test:server:browser` after packaging to run the browser tests against the Java server. The tutor tests mock the AI response and require no API credentials. GitHub Pages serves the static learning features. For the live tutor use the Spring Boot deployment.
 

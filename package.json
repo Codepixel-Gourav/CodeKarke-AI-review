@@ -15,13 +15,15 @@
     "test:pages": "playwright test --config playwright.pages.config.ts",
     "build:server": "npm run typecheck && vite build --base / --outDir dist-server",
     "start": "java -jar backend/target/codekarke-backend-0.1.0.jar",
-    "test:server": "mvn -B -f backend/pom.xml test",
-    "package:server": "mvn -B -f backend/pom.xml -Pstandalone clean package",
+    "test:server": "node scripts/maven.mjs test",
+    "package:server": "node scripts/maven.mjs package",
     "test:server:browser": "playwright test --config playwright.server.config.ts",
     "test:smoke-load": "node scripts/smoke-load.mjs",
     "predev": "node scripts/runtime-assets.mjs",
     "prebuild": "node scripts/runtime-assets.mjs",
-    "prebuild:server": "node scripts/runtime-assets.mjs"
+    "prebuild:server": "node scripts/runtime-assets.mjs",
+    "build:full": "npm run build:server && npm run package:server",
+    "start:full": "npm run build:full && npm start"
   },
   "dependencies": {
     "@antonz/python-wasi": "^3.12.0",

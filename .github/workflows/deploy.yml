@@ -51,13 +51,27 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          cache-dependency-path: |
+            pom.xml
+            backend/pom.xml
+            .mvn/wrapper/maven-wrapper.properties
 
       - name: Build and verify the Spring Boot backend
         run: |
           npm run build:server
           npm run package:server
           npm run test:server:browser
+
+      - name: Assemble tested local application
+        run: node scripts/bundle.mjs
+
+      - name: Save runnable CodeKarke app
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: CodeKarke-AI
+          path: target/CodeKarke-AI/
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload dist for GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
