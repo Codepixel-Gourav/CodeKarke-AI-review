@@ -14,7 +14,7 @@ test('opens all tracks and keeps completion and quiz scores scoped to their cour
     await expect(page.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible()
     await page.getByRole('link', { name: 'Continue Learning' }).click()
     await expect(page.getByRole('heading', { name: chapter, exact: true })).toBeVisible()
-    await expect(page.getByText('0 of 4 available lessons completed', { exact: false })).toBeVisible()
+    await expect(page.getByText('0 of 6 available lessons completed', { exact: false })).toBeVisible()
 
     if (id === 'sql') {
       await page.getByRole('radio', { name: 'WHERE', exact: true }).check()
@@ -40,7 +40,7 @@ test('opens each course project and tracks milestones independently of lesson pr
   await page.addInitScript(() => {
     const key = 'codekarke.sql.progress.v1'
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
-      completed: ['select', 'joins', 'aggregates', 'transactions'], last: 'transactions', scores: {},
+      completed: ['select', 'joins', 'aggregates', 'transactions', 'windows', 'indexes'], last: 'transactions', scores: {},
     }))
   })
   await page.goto('./#/sql')

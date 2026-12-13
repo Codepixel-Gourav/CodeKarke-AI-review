@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { expect, test } from '@playwright/test'
 import { catalog, categories, levels } from '../src/courses/catalog'
 import { projects } from '../src/courses/projects'
@@ -5,6 +6,8 @@ import { projects } from '../src/courses/projects'
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 test('published courses have stable unique routes, valid quizzes and complete projects', () => {
+  const ids = Object.fromEntries(catalog.map(course => [course.id, course.lessons.map(item => item.id)]))
+  expect(JSON.parse(readFileSync("backend/src/main/resources/lessons.json", "utf8"))).toEqual(ids)
   expect(new Set(catalog.map(({ id }) => id)).size).toBe(catalog.length)
   expect(Object.keys(projects).sort()).toEqual(catalog.map(({ id }) => id).sort())
   for (const course of catalog) {

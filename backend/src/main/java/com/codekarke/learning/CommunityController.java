@@ -16,6 +16,7 @@ class CommunityController {
     private final AccountController accounts;
     private final ObjectMapper mapper;
     private final String admin;
+    private final Map<String,Set<String>> builtIn = new HashMap<>();
 
     CommunityController(JdbcTemplate db, AccountController accounts, ObjectMapper mapper,
                         @Value("${ADMIN_LEARNER_ID:}") String admin) {
@@ -23,6 +24,12 @@ class CommunityController {
         this.accounts = accounts;
         this.mapper = mapper;
         this.admin = admin;
+        var catalog = mapper.readTree(CommunityController.class.getResourceAsStream("/lessons.json"));
+        for (String slug : catalog.propertyNames()) {
+            var ids = new HashSet<String>();
+            catalog.path(slug).forEach(item -> ids.add(item.asString()));
+            builtIn.put(slug, ids);
+        }
     }
 
     record Note(UUID id, String title, String body) {}
@@ -31,6 +38,13 @@ class CommunityController {
     record Rank(String username, int lessons) {}
 
     private List<Rank> ranking() {
+        var current = new HashMap<>(builtIn);
+        db.query("select slug,published from course_editions where published is not null",
+            (java.sql.ResultSet rs) -> {
+                var ids = new HashSet<String>();
+                mapper.readTree(rs.getString(2)).path("lessons").forEach(item -> ids.add(item.path("id").asString()));
+                current.put(rs.getString(1), ids);
+            });
         Map<String,Integer> totals = new HashMap<>();
         db.query("""
             select l.username,p.slot,p.payload from learners l join learning_progress p on p.learner=l.id
@@ -41,8 +55,9 @@ class CommunityController {
                 for (var item : mapper.readTree(rs.getString(3)).path("completed"))
                     if (item.isString() && item.asString().matches("[a-z0-9-]+")) completed.add(item.asString());
             } catch (tools.jackson.core.JacksonException ignored) { return; }
-            int max = rs.getString(2).contains(".core-java.") ? 18 : 4;
-            if (!completed.isEmpty()) totals.merge(rs.getString(1), Math.min(max, completed.size()), Integer::sum);
+            String slug = rs.getString(2).split("[.]")[1];
+            completed.retainAll(current.getOrDefault(slug, Set.of()));
+            if (!completed.isEmpty()) totals.merge(rs.getString(1), completed.size(), Integer::sum);
         });
         return totals.entrySet().stream().map(e -> new Rank(e.getKey(),e.getValue()))
             .sorted(Comparator.comparingInt(Rank::lessons).reversed().thenComparing(Rank::username)).limit(10).toList();

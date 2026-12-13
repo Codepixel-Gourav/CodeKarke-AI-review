@@ -20,14 +20,14 @@ test('student profile and progress survive a new browser session', async ({ page
   await page.getByRole('button', { name: 'Mark as Completed' }).click()
   await page.goto('./#/learning')
   await page.getByRole('button', { name: 'Sign out' }).click()
-  await expect(page.getByText('0 of 54', { exact: true })).toBeVisible()
+  await expect(page.getByText('0 of 72', { exact: true })).toBeVisible()
   const other = await browser.newPage({ baseURL })
   try {
     await other.goto('./#/learning')
     await other.getByLabel('Username').fill(username)
     await other.getByLabel('Password', { exact: true }).fill(password)
     await other.getByRole('button', { name: 'Sign in', exact: true }).click()
-    await expect(other.getByText('1 of 54', { exact: true })).toBeVisible()
+    await expect(other.getByText('1 of 72', { exact: true })).toBeVisible()
     await other.getByText('Edit student profile').click()
     await expect(other.getByLabel('Display name')).toHaveValue('Asha')
     await expect(other.getByLabel('Learning goal')).toHaveValue('Build a Java API')
@@ -83,7 +83,7 @@ test('leaderboard requires consent and students cannot grant tutor access', asyn
   const action = (name: string, enabled: boolean) => request.post('/api/account/community/' + name, { headers, data: { id: profile.id, enabled } })
   expect((await action('tutor', true)).status()).toBe(403)
   const saved = await request.post('/api/account/progress', { headers, data: {
-    slot: 'codekarke.sql.progress.v1', payload: '{"completed":["select","joins"]}', revision: '2e24436a-d01f-4d7c-909a-458c770f9858'
+    slot: 'codekarke.sql.progress.v1', payload: '{"completed":["select","joins","joins","missing-id"]}', revision: '2e24436a-d01f-4d7c-909a-458c770f9858'
   } })
   expect(saved.ok()).toBeTruthy()
   expect((await (await action('view', false)).json()).ranked).toBe(false)

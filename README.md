@@ -6,6 +6,8 @@ CodeKarke AI helps college students, freshers, and job seekers build coding skil
 
 ## Courses
 
+The bundled library contains 10 courses, 72 lessons, 100 quiz questions and 10 capstones. Each capstone includes an optional advanced challenge.
+
 - **Core Java** covers 18 chapters, from the first program through collections, Java 8, threading and JDBC.
 - **SQL** covers selecting data, joins, aggregation and transactions with a local SQLite task database.
 - **Spring Boot** walks through creating, validating and testing a Java task API.
@@ -63,7 +65,7 @@ Run `npm run test:server` for the Java API tests. Run `npm run test:server:brows
 
 ## Course library and publishing
 
-Open **Browse all courses** on the homepage to search the published library. Maintain new lessons in a module under `src/courses/` and keep unpublished material outside the registered catalog. Register a course and its learning level and category in `src/courses/catalog.ts`, and define the capstone in `src/courses/projects.ts`. Keep existing course, lesson and milestone IDs stable so learner progress stays linked to the right content. Run `npm test` for publication integrity and browser checks before publishing. See [production readiness](docs/production.md) for the current launch gates.
+Open **Browse all courses** on the homepage to search the published library. Maintain new lessons in a module under `src/courses/` and keep unpublished material outside the registered catalog. Register a course and its learning level and category in `src/courses/catalog.ts`, and define the capstone in `src/courses/projects.ts`. Keep existing course, lesson and milestone IDs stable so learner progress stays linked to the right content. Run `node scripts/lesson-ids.mjs` after changing bundled lesson IDs and commit the updated ranking manifest. Run `npm test` for publication integrity and browser checks before publishing. See [production readiness](docs/production.md) for the current launch gates.
 
 ## Student accounts
 
