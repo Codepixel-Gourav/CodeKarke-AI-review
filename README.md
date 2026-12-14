@@ -150,3 +150,7 @@ In the admin panel, grant or revoke read-only analytics independently of instruc
 ### Mobile development
 
 With Node 24 run `npm ci`, `npm ci --prefix native` and `npm run mobile:sync`. Open native/android in Android Studio (SDK 36, JDK 21) or native/ios/App/App.xcodeproj in Xcode. The Capacitor builds bundle the static catalog and local learning progress. Account features require the Spring Boot web app. The default bundle ID is app.codekarke.learning. Debug APKs and simulator builds are for testing. Distribution requires signing and device validation.
+
+### Desktop and tablet access
+
+Visit the Spring Boot site in a modern browser on Windows, macOS, Linux, ChromeOS, iPadOS, iOS or Android. Open **My learning → Install on this device** for platform instructions. Wait for offline readiness before disconnecting. The public lessons and quizzes can reopen offline. Account data stays on the online service and guest progress stays local. Desktop archives include a Windows launcher and shell launchers for macOS and Linux. See [production instructions](docs/production.md) for HTTPS, migration and signing.

@@ -1,3 +1,4 @@
+import Install from './Install'
 import { LanguageButton, useHindi } from '../language'
 import { Certificate } from './Certificate'
 import { active } from "../account/storage"
@@ -65,6 +66,7 @@ export default function Dashboard() {
         <p className="learning-intro">{hi?'पाठ जारी रखें, AI शिक्षक के साथ अभ्यास करें या अपना प्रोजेक्ट पूरा करें।':'Resume a lesson, practice with the AI Tutor, or finish a course project.'}</p>
         <a className="learning-back" href="#/lab">{hi?'कोड प्लेग्राउंड खोलें':'Open code playground'}</a>
         <LanguageButton />
+        <Install hi={hi} />
         <Account />
         <p><a className="learning-back" href="#/coach">{hi?'लर्निंग कोच · पढ़ाई की योजना, कोड अभ्यास और XP':'Learning coach · Roadmap, coding judge and XP'}</a></p>
         <p><a className="learning-back" href="#/hub">{hi?'क्लास, नौकरी और इंटर्नशिप':'Classes, jobs and internships'}</a></p>

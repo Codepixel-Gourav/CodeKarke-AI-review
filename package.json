@@ -11,6 +11,8 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
+    "postbuild": "node scripts/offline.mjs dist",
+    "postbuild:server": "node scripts/offline.mjs dist-server",
     "preview": "vite preview",
     "test": "playwright test",
     "test:pages": "playwright test --config playwright.pages.config.ts",

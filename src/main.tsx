@@ -10,3 +10,8 @@ void finishGoogle().then(() => loadEditions()).then(() => createRoot(document.ge
     <Session />
   </StrictMode>,
 ))
+
+if (import.meta.env.PROD && import.meta.env.BASE_URL !== './' && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register(import.meta.env.BASE_URL+'sw.js',{updateViaCache:'none'})
+    .catch(()=>console.warn('Offline lessons are unavailable in this browser.'))
+}

@@ -1,0 +1,26 @@
+name: Cross-platform web checks
+on:
+  push:
+    branches: [review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npx playwright test -c playwright.platforms.config.ts --workers=2
+      - name: Validate HTTPS and database configuration
+        run: |
+          SITE_DOMAIN=example.test POSTGRES_PASSWORD=dummy PG_ADMIN_PASSWORD=dummy docker compose --env-file /dev/null -f compose.yaml -f compose.postgres.yaml -f compose.https.yaml config -q
+          docker run --rm -e SITE_DOMAIN=example.test -v "$PWD/ops/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile

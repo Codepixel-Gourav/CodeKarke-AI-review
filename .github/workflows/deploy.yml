@@ -65,6 +65,9 @@ jobs:
       - name: Test concurrent reads and restore a PostgreSQL backup
         run: bash scripts/check-postgres.sh
 
+      - name: Rehearse H2 to PostgreSQL migration
+        run: bash scripts/test-migration.sh
+
       - name: Assemble tested local application
         run: node scripts/bundle.mjs
 

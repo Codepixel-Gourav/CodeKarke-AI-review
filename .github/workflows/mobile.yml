@@ -33,15 +33,18 @@ jobs:
         run: cd native/android && bash gradlew assembleDebug
       - if: matrix.platform == 'ios'
         run: xcodebuild -project native/ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-      - name: Install and launch on an iPhone simulator
+      - name: Install and launch on iPhone and iPad simulators
         if: matrix.platform == 'ios'
         run: |
           app=build/Build/Products/Debug-iphonesimulator/App.app
           test -f "$app/public/index.html"
-          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for group in json.load(sys.stdin)["devices"].values() for d in group if d["name"].startswith("iPhone")))')
-          xcrun simctl bootstatus "$device" -b
-          xcrun simctl install "$device" "$app"
-          xcrun simctl launch "$device" app.codekarke.learning
+          for model in iPhone iPad; do
+            device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for group in json.load(sys.stdin)["devices"].values() for d in group if d["name"].startswith(sys.argv[1])))' "$model")
+            xcrun simctl bootstatus "$device" -b
+            xcrun simctl install "$device" "$app"
+            xcrun simctl launch "$device" app.codekarke.learning
+            xcrun simctl shutdown "$device"
+          done
           ditto -c -k --keepParent "$app" CodeKarke-simulator.zip
       - uses: actions/upload-artifact@v4
         with:

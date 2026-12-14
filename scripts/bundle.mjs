@@ -14,11 +14,15 @@ writeFileSync(join(output, 'Start-CodeKarke.cmd'), [
   '@echo off', 'cd /d "%~dp0"', 'echo Open http://127.0.0.1:8080 when Spring Boot has started.',
   'java -jar CodeKarke.jar', 'if errorlevel 1 pause', '',
 ].join('\r\n'))
+for (const name of ['Start-CodeKarke.command','Start-CodeKarke.sh']) {
+  writeFileSync(join(output,name), '#!/bin/sh\ncd "$(dirname "$0")" || exit 1\necho "Open http://127.0.0.1:8080 after startup"\nexec java -jar CodeKarke.jar\n',{mode:0o755})
+}
 writeFileSync(join(output, 'README.txt'), `CodeKarke AI | Local app
 
 Install Java 17 or 21, then extract this entire archive to a writable folder.
 Windows users can double-click Start-CodeKarke.cmd.
-On any platform, run java -jar CodeKarke.jar in this folder.
+On macOS or Linux run sh Start-CodeKarke.sh from this folder.
+On any desktop with Java, run java -jar CodeKarke.jar in this folder.
 After startup visit http://127.0.0.1:8080 and open My learning to sign up.
 Press Ctrl+C in the terminal to stop the app.
 

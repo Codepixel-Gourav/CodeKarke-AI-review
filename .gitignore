@@ -22,3 +22,10 @@ backend/target/
 *.iml
 /target/
 /dist-mobile/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.p8
+*.ipa
+*.xcarchive/

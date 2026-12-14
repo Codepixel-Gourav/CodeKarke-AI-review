@@ -59,7 +59,7 @@ Configure secrets only on the server. Restart the Java process after changing th
 
 ## PostgreSQL with scheduled backups
 
-Use this overlay for a fresh installation. H2 data is not copied. Preserve existing volumes and plan a separate migration before switching databases. Set POSTGRES_PASSWORD for the application role and PG_ADMIN_PASSWORD for the database administrator to different random secrets. Keep them outside version control. Initialization runs on the first creation of pgdata only. Changing environment values alone does not rotate existing database passwords.
+For an existing H2 installation follow the H2 cutover section before starting the app. Compose alone does not copy H2 data. Set POSTGRES_PASSWORD for the application role and PG_ADMIN_PASSWORD for the database administrator to different random secrets. Keep them outside version control. Initialization runs on the first creation of pgdata only. Changing environment values alone does not rotate existing database passwords.
 
 After building the JAR, use both files for every Compose operation.
 
@@ -111,3 +111,25 @@ Sign in, open Classes, jobs and internships and create a test checkout. Follow t
 Set JITSI_ORIGIN to the HTTPS origin of a dedicated trusted Jitsi Meet installation, for example https://meeting.example.org. Use the standard HTTPS port, with no path, query or credentials. Restart Spring Boot and reload the site. Use a separate origin from the learning app. Instructors publish a Live class using that origin and one unpredictable room name of 6–128 letters, digits, underscores or hyphens. Other links stay external.
 
 Choosing Join video room rechecks class access before loading the provider in a frame. The app requests muted audio and video at entry, allows browser media permission prompts, and periodically checks access while the room is open. Leaving removes the frame. The provider receives the participant's connection and handles media. Configure the provider's embedding policy, moderator permissions, lobby, participant authentication and recording consent separately. Class links can be copied and app access checks alone cannot protect direct visits to a meeting. Test actual devices and conferencing on your own origin before inviting learners. CI simulates the provider and does not exercise media transport.
+
+## H2 cutover
+
+Use a JDK 17 or 21 and the packaged backend JAR from this revision. Stop writes and preserve a verified backup of the original H2 database. Work with an isolated, trusted copy updated to this revision's schema. Never open a supplied database from an untrusted source. Set H2_FILE to the absolute path of its .mv.db file. H2_USER defaults to sa and H2_PASSWORD defaults to empty. Supply PG_URL (PostgreSQL JDBC format), PG_USER and PG_PASSWORD through a private environment. Use authenticated TLS for a remote database.
+
+Run `bash scripts/migrate.sh` against a fresh empty target before the app starts. The rehearsal rolls back after comparing counts. Review the row counts and run `bash scripts/migrate.sh --commit` for cutover. The tool rejects occupied targets and unknown source tables. Verify sign-in, course editions, progress, permissions, judge history and a backup restore before routing traffic. Preserve the stopped source for rollback. Reconcile new writes before any later switch back. CI exercises this process on synthetic data with `bash scripts/test-migration.sh`.
+
+## HTTPS and desktop or tablet access
+
+Point the chosen DNS name to the server, open TCP 80 and 443, and set SITE_DOMAIN to the bare hostname. After packaging the JAR, use the PostgreSQL overlay described above with the additional gateway overlay.
+
+```sh
+docker compose -f compose.yaml -f compose.postgres.yaml -f compose.https.yaml up -d --build
+```
+
+Caddy obtains and renews the certificate. Preserve its certificates volume. Confirm HTTPS health and sign-in before distributing the link. The web app uses the same origin for Spring Boot sessions. Install from **My learning → Install on this device** on compatible browsers. The worker caches public bundled lessons only. Saved account data, Studio editions and API responses are excluded. Offline guest work stays in the browser. Native builds can set VITE_LEARNING_ORIGIN to the same HTTPS origin without a trailing slash before mobile:sync to open online accounts in a separate system browser. This does not transfer guest data or cookies between the native app and browser.
+
+## Store packaging
+
+Use an approved application ID, signed-in developer tools and a protected release machine. Keep all private material outside the checkout. After both npm installs, set BUILD_NUMBER to a new positive integer. For Google Play set ANDROID_KEYSTORE (absolute path), ANDROID_ALIAS, ANDROID_STORE_PASSWORD and ANDROID_KEY_PASSWORD and run `bash scripts/sign-android.sh` with JDK 21 and SDK 36. For Apple use a Mac with Xcode, matching team certificates and provisioning profiles, APPLE_TEAM_ID and APPLE_EXPORT_OPTIONS pointing to an export options plist with app-store-connect method and export destination. Run `bash scripts/sign-apple.sh`. Both scripts produce local files under target. Neither submits to a store.
+
+Before release, a reviewer independent of the implementation should assess authentication, account isolation, role changes, secret handling, execution isolation, retention and restore procedures on the target environment. Record findings and retest corrections. Validate the signed builds with physical phones and iPads, including rotation, split view, offline restart, keyboard navigation, login and reconnect. CI browser emulation and simulator launch cover only part of that matrix.

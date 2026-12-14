@@ -31,3 +31,6 @@
   .award .learning-actions { display: none; }
   .award::backdrop { background: transparent; }
 }
+.install-guide {margin:1rem 0;max-width:48rem;border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem}
+.install-guide summary {font-weight:650;color:var(--primary);cursor:pointer}
+.install-guide p {margin-top:.65rem;line-height:1.55}
