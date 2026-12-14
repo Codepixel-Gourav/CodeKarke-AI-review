@@ -33,7 +33,7 @@ class CommunityController {
     }
 
     record Note(UUID id, String title, String body) {}
-    record Member(UUID id, String username, boolean tutor, boolean instructor, String until) {}
+    record Member(UUID id, String username, boolean tutor, boolean instructor, boolean analyst, String until) {}
     record Action(UUID id, String title, String body, Boolean enabled) {}
     record Rank(String username, int lessons) {}
 
@@ -73,6 +73,7 @@ class CommunityController {
         switch (action) {
             case "view" -> {}
             case "rank" -> db.update("update learners set ranked=? where id=?", Boolean.TRUE.equals(input.enabled()), student);
+            case "analyst" -> db.update("update learners set analyst=? where id=?", Boolean.TRUE.equals(input.enabled()),input.id());
             case "instructor" -> db.update("update learners set instructor=? where id=?", Boolean.TRUE.equals(input.enabled()),input.id());
             case "trial" -> db.update("update learners set premium_until=? where id=?", Boolean.TRUE.equals(input.enabled()) ? java.time.LocalDate.now(java.time.ZoneOffset.UTC).plusDays(13) : null,input.id());
             case "tutor" -> db.update("update learners set tutor_allowed=? where id=?", Boolean.TRUE.equals(input.enabled()), input.id());
@@ -95,8 +96,8 @@ class CommunityController {
             (rs,n) -> new Note(rs.getObject(1,UUID.class),rs.getString(2),rs.getString(3))));
         if (manager) {
             result.put("total",db.queryForObject("select count(*) from learners",Long.class));
-            result.put("members",db.query("select id,username,tutor_allowed,instructor,premium_until from learners order by username",
-                (rs,n) -> new Member(rs.getObject(1,UUID.class),rs.getString(2),rs.getBoolean(3),rs.getBoolean(4),rs.getString(5))));
+            result.put("members",db.query("select id,username,tutor_allowed,instructor,analyst,premium_until from learners order by username",
+                (rs,n) -> new Member(rs.getObject(1,UUID.class),rs.getString(2),rs.getBoolean(3),rs.getBoolean(4),rs.getBoolean(5),rs.getString(6))));
         }
         return result;
     }

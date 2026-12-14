@@ -1,0 +1,42 @@
+name: Mobile builds
+on:
+  push:
+    branches: [review]
+    paths: ['native/**', 'src/**', '.github/workflows/mobile.yml', 'package*.json', 'mobile/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: android
+          - os: macos-15
+            platform: ios
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci && npm ci --prefix native && npm run mobile:sync
+      - if: matrix.platform == 'android'
+        run: cd native/android && bash gradlew assembleDebug
+      - if: matrix.platform == 'ios'
+        run: xcodebuild -project native/ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CodeKarke-${{ matrix.platform }}-debug
+          if-no-files-found: error
+          path: |
+            native/android/app/build/outputs/apk/debug/*.apk
+            build/Build/Products/Debug-iphonesimulator/App.app

@@ -1,0 +1,13 @@
+{
+  "name": "codekarke-mobile",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1"
+  },
+  "scripts": {
+    "sync": "cap sync"
+  }
+}

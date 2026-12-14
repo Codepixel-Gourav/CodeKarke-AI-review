@@ -21,3 +21,4 @@ backend/target/
 .idea/
 *.iml
 /target/
+/dist-mobile/

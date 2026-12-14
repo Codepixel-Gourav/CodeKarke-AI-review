@@ -44,6 +44,8 @@ class HubController {
         } catch (IllegalArgumentException ex) { throw bad; }
     }
 
+    record Metrics(String title,String category,int saves,int questions,int answered) {}
+
     @PostMapping("/{action}")
     Object hub(@RequestHeader("X-Student") UUID id, HttpSession session,
                @PathVariable String action, @RequestBody Entry input) {
@@ -94,6 +96,15 @@ class HubController {
                 return new Listing(entry,rs.getString(9),editable,rs.getBoolean(10),editable?rs.getInt(11):null,
                     "Live class".equals(entry.category()) && meeting.allows(link));
             },id);
-        return Map.of("items",items,"instructor",instructor,"active",active,"until",expiry==null?"":expiry.toString());
+        boolean global = manager || Boolean.TRUE.equals(db.queryForObject("select analyst from learners where id=?",Boolean.class,id));
+        var metrics = global || instructor ? db.query("""
+            select p.title,p.category,
+            (select count(*) from saved_listings s where s.listing=p.id),
+            (select count(*) from classroom_questions q where q.listing=p.id),
+            (select count(*) from classroom_questions q where q.listing=p.id and q.answer is not null)
+            from listings p where p.author=? or ? order by p.created desc
+            """,(rs,n)->new Metrics(rs.getString(1),rs.getString(2),rs.getInt(3),rs.getInt(4),rs.getInt(5)),id,global)
+            : List.<Metrics>of();
+        return Map.of("metrics",metrics,"global",global,"items",items,"instructor",instructor,"active",active,"until",expiry==null?"":expiry.toString());
     }
 }

@@ -1,3 +1,4 @@
+import SubmissionHistory from './SubmissionHistory'
 import { LanguageButton, useHindi } from '../language'
 import { PracticeStats, type PracticeResult } from './PracticeStats'
 import { execute, starters, languages, type Language } from './solutions'
@@ -143,6 +144,7 @@ function Judge({id,hindi}:{id?:string,hindi:boolean}) {
       .then(async r=>{if(r.ok) setLibrary(await r.json())}).catch(()=>{})
     if (id) account<Rewards>('/judge/rewards',{},id).then(setRewards).catch(()=>setResult('Could not load XP. Refresh to retry.'))
   },[id])
+  const [saveCode,save]=useState(false)
   const [examples,setExamples]=useState('[]\n[4,-1,2,2,0,-3,5]\n[-2,-2,0]')
   const [checks,setChecks]=useState<{input:string,actual:number,expected:number}[]>([])
   function clearFeedback() { setChecks([]); setResult('') }
@@ -203,13 +205,14 @@ function Judge({id,hindi}:{id?:string,hindi:boolean}) {
       } else {
         let grade:Grade
         if (server) {
-          grade=await account<Grade>('/judge/submit',{task,code},id)
+          grade=await account<Grade>('/judge/submit',{task,code,save:saveCode},id)
         } else {
           const controller=new AbortController()
           running.current=controller
           const batch = await account<Batch>('/judge/start',{task,language},id)
+          const started=performance.now()
           const outputs = await execute(language,code,batch.inputs,controller.signal)
-          grade=await account<Grade>('/judge/grade',{token:batch.token,outputs,language},id)
+          grade=await account<Grade>('/judge/grade',{token:batch.token,outputs,language,elapsedMs:Math.round(performance.now()-started),savedCode:saveCode?code:undefined},id)
         }
         setRewards(grade.rewards)
         setResult(grade.passed+' / '+grade.total+' passed · '+(grade.passed===grade.total?'Accepted':'Check empty arrays, duplicates and negative numbers.'))
@@ -264,6 +267,17 @@ function Judge({id,hindi}:{id?:string,hindi:boolean}) {
           <span>{hindi?'अपेक्षित':'Expected'} {expected} · {hindi?'मिला':'Received'} {actual}</span>
         </li>)}</ol>
     </details>
+    {id && <>
+      <label><input type="checkbox" style={{width:'auto'}} checked={saveCode} disabled={busy} onChange={e=>save(e.target.checked)}/>
+        {hindi?' जमा करते समय मेरे खाते में कोड रखें। गोपनीय जानकारी निकालें।':' Save submitted code to my account. Remove secrets first.'}</label>
+      <SubmissionHistory key={draftKey} id={id} task={task} language={language} count={current?.attempts??0}
+        hi={hindi} busy={busy} restore={source=>{
+          if(code!==starters[language] && code!==source && !confirm(hindi?'मौजूदा कोड बदलें?':'Replace the current editor contents?')) return
+          setDrafts({...drafts,[draftKey]:source})
+          clearFeedback()
+          editor.current?.focus()
+        }}/>
+    </>}
     {!id && <p>Sign in from My learning on the Java server to submit.</p>}
     <button disabled={!id || busy || !library} onClick={()=>void run(false)}>{hindi?'जमा करें':'Submit solution'}</button>
     {busy && running.current && <button onClick={()=>running.current?.abort()}>Cancel run</button>}
@@ -323,7 +337,7 @@ export default function Coach() {
     <h1>{hindi?'लर्निंग कोच':'Learning coach'}</h1>
 
     <Roadmap goal={student?.goal??''} hindi={hindi}/>
-    <Judge id={student?.id} hindi={hindi}/>
+    <Judge key={student?.id} id={student?.id} hindi={hindi}/>
     <CareerGuide goal={student?.goal??''} hindi={hindi}/>
     <Reminders hindi={hindi}/>
   </main>

@@ -24,10 +24,25 @@ class JudgeController {
         this.db = db;
     }
 
-    record Submission(String task, UUID token, List<Integer> outputs, String language) {}
+    record Submission(String task, UUID token, List<Integer> outputs, String language, String savedCode, Long elapsedMs) {}
     record Batch(UUID token, String task, List<List<Integer>> inputs, Instant expires,String language) {}
 
-    record Source(String task,String code) {}
+    record Source(String task,String code, Boolean save) {}
+    record Attempt(int passed,int total,Long elapsedMs,boolean verified,String code,Instant submittedAt) {}
+    record Selection(String task,String language) {}
+
+    @PostMapping({"/history","/history/clear"})
+    List<Attempt> history(@RequestHeader("X-Student") UUID id,HttpSession session,@RequestBody Selection selection,
+                          jakarta.servlet.http.HttpServletRequest request) {
+        accounts.require(session,id);
+        if (request.getServletPath().endsWith("/clear"))
+            db.update("delete from judge_history where learner=? and task=? and lang=?",id,selection.task(),selection.language());
+        return db.query("""
+            select passed,total,elapsed_ms,verified,source_text,submitted_at from judge_history
+            where learner=? and task=? and lang=? order by attempt_id desc limit 20
+            """,(r,n)->new Attempt(r.getInt(1),r.getInt(2),r.getObject(3,Long.class),r.getBoolean(4),
+                r.getString(5),r.getTimestamp(6).toInstant()),id,selection.task(),selection.language());
+    }
 
     @GetMapping("/catalog")
     Object catalog() {
@@ -63,8 +78,10 @@ class JudgeController {
         accounts.limit("judge-"+id);
         if (!Problems.has(input.task())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         var tests=cases();
+        long start=System.nanoTime();
         var outputs=runner.run(input.code(),tests);
-        return score(id,session,new Batch(UUID.randomUUID(),input.task(),tests,Instant.now(),"JavaScript"),outputs);
+        return score(id,session,new Batch(UUID.randomUUID(),input.task(),tests,Instant.now(),"JavaScript"),outputs,
+            Boolean.TRUE.equals(input.save())?input.code():null,(System.nanoTime()-start)/1_000_000,true);
     }
 
     @PostMapping("/start")
@@ -102,14 +119,25 @@ class JudgeController {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
             session.removeAttribute("judge");
         }
-        return score(id,session,batch,input.outputs());
+        if ((input.savedCode()!=null && input.savedCode().length()>4096) ||
+                (input.elapsedMs()!=null && (input.elapsedMs()<0 || input.elapsedMs()>150000)))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return score(id,session,batch,input.outputs(),input.savedCode(),input.elapsedMs(),false);
     }
 
-    private Object score(UUID id,HttpSession session,Batch batch,List<Integer> outputs) {
+    private Object score(UUID id,HttpSession session,Batch batch,List<Integer> outputs,String code,Long elapsed,boolean verified) {
         int passed = 0;
         for (int n=0; n<batch.inputs().size(); n++)
             if (Objects.equals(outputs.get(n),Problems.answer(batch.task(),batch.inputs().get(n)))) passed++;
         boolean perfect=passed==batch.inputs().size();
+        db.update("""
+            insert into judge_history(learner,task,lang,passed,total,elapsed_ms,verified,source_text)
+            values(?,?,?,?,?,?,?,?)
+            """,id,batch.task(),batch.language(),passed,batch.inputs().size(),elapsed,verified,code);
+        db.update("""
+            delete from judge_history where learner=? and task=? and lang=? and attempt_id not in
+            (select attempt_id from judge_history where learner=? and task=? and lang=? order by attempt_id desc limit 20)
+            """,id,batch.task(),batch.language(),id,batch.task(),batch.language());
         recordResult(id,batch,passed,perfect?1:0);
         if (perfect && (!runner.enabled() || batch.language().equals("JavaScript"))) {
             try {

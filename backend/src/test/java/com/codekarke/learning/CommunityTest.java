@@ -113,6 +113,16 @@ class CommunityTest {
         assertNull(item.entry().link());
         var ref=new HubController.Entry(item.entry().id(),null,null,null,null,null,false);
         hub.hub(reader,session,"save",ref);
+        assertTrue(((java.util.List<?>)view.get("metrics")).isEmpty());
+        var grant=new CommunityController.Action(reader,null,null,true);
+        assertThrows(ResponseStatusException.class,()->community.community("analyst",reader,session,grant));
+        community.community("analyst",admin,adminSession,grant);
+        var report=(java.util.Map<?,?>)hub.hub(reader,session,"view",entry);
+        assertTrue(report.get("metrics").toString().contains("saves=1"));
+        assertFalse(report.toString().contains(entry.link()));
+        assertThrows(ResponseStatusException.class,()->hub.hub(reader,session,"publish",entry));
+        community.community("analyst",admin,adminSession,new CommunityController.Action(reader,null,null,false));
+        assertEquals(false,((java.util.Map<?,?>)hub.hub(reader,session,"view",entry)).get("global"));
         assertThrows(ResponseStatusException.class,()->hub.hub(reader,session,"remove",ref));
         community.community("trial",admin,adminSession,new CommunityController.Action(reader,null,null,true));
         assertTrue(hub.hub(reader,session,"view",entry).toString().contains(entry.link()));

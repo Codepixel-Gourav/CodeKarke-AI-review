@@ -140,3 +140,13 @@ Under **My learning → Classes, jobs and internships**, open **Class Q&A** on a
 The 36 bundled lessons across Git, Linux, SQL, Python, JavaScript and HTML/CSS also include Hindi explanations, assignments, quiz questions, capstone instructions and advanced challenges. Switch language in the course header. Code, lesson progress and scores are shared across languages. Published Course Studio editions retain their author's text.
 
 For optional Razorpay sandbox setup, see [test checkout](docs/production.md#optional-razorpay-test-checkout). This verifies simulated payments only and never grants real premium access.
+
+### Recent submissions and permissions
+
+The judge retains the last 20 graded submissions per account, exercise and language. Source storage is opt-in. Clearing history removes those entries and saved code without changing aggregate scores. Browser times are self-reported and server times include process startup. Compare accepted runs from the same environment only.
+
+In the admin panel, grant or revoke read-only analytics independently of instructor status. Analysts see aggregate bookmark and question counts across listings. Instructors see their own listings unless granted wider reporting. Analytics confers no publishing, premium or classroom privileges.
+
+### Mobile development
+
+With Node 24 run `npm ci`, `npm ci --prefix native` and `npm run mobile:sync`. Open native/android in Android Studio (SDK 36, JDK 21) or native/ios/App/App.xcodeproj in Xcode. The Capacitor builds bundle the static catalog and local learning progress. Account features require the Spring Boot web app. The default bundle ID is app.codekarke.learning. Debug APKs and simulator builds are for testing. Distribution requires signing and device validation.

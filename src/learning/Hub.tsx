@@ -10,7 +10,8 @@ import './practice.css'
 const types = ['Lecture','Live class','Internship','Job']
 type Entry = {id:string, category:string, title:string, summary:string, link?:string, eventTime?:number, premium:boolean}
 type Item = {video?:boolean, entry:Entry, author:string, editable:boolean, saved:boolean, saves?:number}
-type Board = {instructor:boolean, active:boolean, until:string, items:Item[]}
+type Metrics = {title:string, category:string, saves:number, questions:number, answered:number}
+type Board = {metrics?:Metrics[], global?:boolean, instructor:boolean, active:boolean, until:string, items:Item[]}
 
 function localTime(time?: number) {
   if (!time) return ''
@@ -28,6 +29,25 @@ function LecturePlayer({url}:{url:string}) {
       onError={()=>setFailed(true)} onPlaying={()=>setFailed(false)} />}
     {open && failed && <p role="alert">Playback unavailable. Try the external lecture link.</p>}
   </div>
+}
+
+function Analytics({rows,global}:{rows:Metrics[],global:boolean}) {
+  const [pending,filter]=useState(false)
+  const sum=(key:'saves'|'questions'|'answered')=>rows.reduce((total,row)=>total+row[key],0)
+  const questions=sum('questions'), answered=sum('answered')
+  const sorted=rows.filter(row=>!pending || row.questions>row.answered)
+    .sort((a,b)=>(b.questions-b.answered)-(a.questions-a.answered)||b.saves-a.saves)
+  return <section>
+    <h2>Engagement · {global?'All listings':'My listings'}</h2>
+    <p>{rows.length} listings · {sum('saves')} bookmarks · {questions-answered} unanswered · {questions?Math.round(100*answered/questions)+'% answered':'No questions yet'}</p>
+    <details>
+      <summary>Breakdown by listing</summary>
+      <label><input type="checkbox" style={{width:'auto'}} checked={pending} onChange={e=>filter(e.target.checked)}/> Unanswered only</label>
+      {!sorted.length && <p>No matching listings.</p>}
+      {sorted.map((row,i)=><article key={i}><strong>{row.title}</strong> · {row.category}
+        <p>{row.saves} bookmarks · {row.answered}/{row.questions} answered</p></article>)}
+    </details>
+  </section>
 }
 
 function Listings({student}:{student:string}) {
@@ -62,6 +82,7 @@ function Listings({student}:{student:string}) {
     {error && <p role="alert">{error}</p>}
     <p>{board.active?'Premium trial through '+board.until+' UTC':'Free membership'} · No automatic billing</p>
     <TestCheckout student={student}/>
+    {(board.instructor||board.global) && board.metrics && <Analytics rows={board.metrics} global={!!board.global}/>}
     {board.instructor && <section id="publisher">
       <h2>Instructor dashboard</h2>
       <p>{board.items.filter(i=>i.editable).length} listings you can manage · Only share trusted links. Titles and descriptions are visible to every learner.</p>

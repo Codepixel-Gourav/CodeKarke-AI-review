@@ -110,3 +110,14 @@ create table if not exists course_versions (
   archived_at timestamp with time zone not null default current_timestamp
 );
 create index if not exists course_versions_by_slug on course_versions(slug,version_id);
+
+create table if not exists judge_history (
+ attempt_id bigint generated always as identity primary key,
+ learner uuid not null references learners(id) on delete cascade,
+ task varchar(32) not null, lang varchar(16) not null,
+ passed integer not null, total integer not null, elapsed_ms bigint,
+ verified boolean not null, source_text text,
+ submitted_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists judge_history_lookup on judge_history(learner,task,lang,attempt_id);
+alter table learners add column if not exists analyst boolean not null default false;
