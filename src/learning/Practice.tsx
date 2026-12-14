@@ -1,3 +1,4 @@
+import { LanguageButton, useHindi } from '../language'
 import { useContext, useEffect, useState } from 'react'
 import { Student } from '../account/Session'
 import { account } from '../account/client'
@@ -128,10 +129,11 @@ function Verify({ token }: {token:string}) {
 }
 
 export default function Practice({hash}:{hash:string}) {
+  const hindi=useHindi()
   const student = useContext(Student)?.snapshot.profile?.id
-  return <main className="practice"><a href="#/learning">← My learning</a>
+  return <main className="practice"><a href="#/learning">← {hindi?'मेरी पढ़ाई':'My learning'}</a> <LanguageButton />
     {hash.startsWith('#/verify/') ? <Verify token={hash.slice(9)} /> : <>
-      <h1>Practice & careers</h1>
+      <h1>{hindi?'अभ्यास और करियर':'Practice & careers'}</h1>
       <p><a href="#/coach">Learning coach · Roadmap, coding judge and XP</a></p>
       {student ? <Contest student={student}/> : <p>Sign in from My learning on the Java server to join challenges and discussion.</p>}
       <Career />

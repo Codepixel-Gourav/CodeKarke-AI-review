@@ -142,3 +142,11 @@ progress::-moz-progress-bar { border-radius: 1rem; background-color: var(--secon
 
 .save-warning { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; align-items: center; background: #fff4db; color: #613900; padding: .8rem 1rem; }
 .save-warning button { background: #663900; color: white; font-weight: 600; border-radius: .5rem; padding: .55rem 1rem; cursor: pointer; }
+
+button.language-choice, .practice button.language-choice {
+  padding:.35rem .75rem; background:var(--tint); border:1px solid var(--border); border-radius:20px;
+  color:var(--primary); font-weight:650; font-size:.95rem; cursor:pointer; white-space:nowrap;
+}
+.navigation {align-items:center}
+html:lang(hi) .hero h1 {line-height:1.32;letter-spacing:normal}
+html:lang(hi) .navigation {gap:1rem}

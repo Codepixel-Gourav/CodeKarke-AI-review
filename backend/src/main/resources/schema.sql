@@ -74,3 +74,12 @@ create table if not exists practice_results (
  practiced_on date not null,
  primary key(learner,task,lang)
 );
+create table if not exists classroom_questions (
+ id uuid primary key,
+ listing uuid not null references listings(id) on delete cascade,
+ student uuid not null references learners(id) on delete cascade,
+ question varchar(600) not null,
+ answer varchar(1800),
+ created timestamp not null default current_timestamp
+);
+create index if not exists classroom_recent on classroom_questions(listing,created);

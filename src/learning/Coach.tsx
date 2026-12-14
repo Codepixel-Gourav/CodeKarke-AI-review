@@ -1,3 +1,4 @@
+import { LanguageButton, useHindi } from '../language'
 import { PracticeStats, type PracticeResult } from './PracticeStats'
 import { execute, starters, languages, type Language } from './solutions'
 import { Reminders } from './Reminders'
@@ -270,11 +271,11 @@ function CareerGuide({goal,hindi}:{goal:string,hindi:boolean}) {
 
 export default function Coach() {
   const student = useContext(Student)?.snapshot.profile
-  const [hindi,setHindi] = useState(false)
+  const hindi=useHindi()
   return <main className="practice">
-    <a href="#/learning">← My learning</a>
+    <a href="#/learning">← {hindi?'मेरी पढ़ाई':'My learning'}</a> <LanguageButton />
     <h1>{hindi?'लर्निंग कोच':'Learning coach'}</h1>
-    <button aria-pressed={hindi} onClick={()=>setHindi(!hindi)}>{hindi?'English':'हिन्दी'}</button>
+
     <Roadmap goal={student?.goal??''} hindi={hindi}/>
     <Judge id={student?.id} hindi={hindi}/>
     <CareerGuide goal={student?.goal??''} hindi={hindi}/>

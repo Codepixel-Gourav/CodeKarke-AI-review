@@ -1,3 +1,4 @@
+import { LanguageButton, useHindi, translate } from './language'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { courseHref, topicHref } from './java/routes'
 import { catalog } from './courses/catalog'
@@ -12,6 +13,7 @@ import { courses, exercises, heroExercise, navigation } from './content'
 const tagline = 'Learn by Doing. Build with AI.'
 
 function Header() {
+  const hi=useHindi()
   const [open, setOpen] = useState(false)
 
   return (
@@ -30,8 +32,9 @@ function Header() {
         </button>
         <nav id="main-nav" className={open ? 'navigation is-open' : 'navigation'} aria-label="Main navigation">
           {navigation.map(({ label, href }) => (
-            <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
+            <a key={href} href={href} onClick={() => setOpen(false)}>{translate(label,hi)}</a>
           ))}
+          <LanguageButton />
         </nav>
       </div>
     </header>
@@ -39,6 +42,7 @@ function Header() {
 }
 
 function HeroExercise() {
+  const hi=useHindi()
   const [prediction, setPrediction] = useState('')
   const [checked, setChecked] = useState(false)
   const correct = prediction === heroExercise.answer
@@ -71,7 +75,7 @@ function HeroExercise() {
             ))}
           </div>
         </fieldset>
-        <button className="answer-button" type="submit" disabled={!prediction}>Check answer <ArrowRight size={16} aria-hidden="true" /></button>
+        <button className="answer-button" type="submit" disabled={!prediction}>{hi?'उत्तर जाँचें':'Check answer'} <ArrowRight size={16} aria-hidden="true" /></button>
         <div className="hero-feedback" role="status">
           {checked && (
             <div className="feedback-panel" data-result={correct ? 'correct' : 'incorrect'}>
@@ -89,15 +93,16 @@ function HeroExercise() {
 }
 
 function Hero() {
+  const hi=useHindi()
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="container-shell hero-inner">
         <div>
-          <h1 id="hero-title">Learn by Doing.<br /><span>Build with AI.</span></h1>
-          <p>Write code, solve problems, and build projects you can talk about in your first tech interview.</p>
+          <h1 id="hero-title">{hi?'खुद करके सीखें।':'Learn by Doing.'}<br /><span>{hi?'AI के साथ बनाएँ।':'Build with AI.'}</span></h1>
+          <p>{hi?'कोड लिखें, सवाल हल करें और ऐसे प्रोजेक्ट बनाएँ जिन्हें आप अपने पहले टेक इंटरव्यू में समझा सकें।':'Write code, solve problems, and build projects you can talk about in your first tech interview.'}</p>
           <div className="hero-actions">
-            <a className="hero-button primary-button" href="#courses">Start Learning <ArrowRight size={18} aria-hidden="true" /></a>
-            <a className="hero-button outline-button" href="#practice">Try Practice <ArrowDown size={18} aria-hidden="true" /></a>
+            <a className="hero-button primary-button" href="#courses">{hi?'सीखना शुरू करें':'Start Learning'} <ArrowRight size={18} aria-hidden="true" /></a>
+            <a className="hero-button outline-button" href="#practice">{hi?'अभ्यास करें':'Try Practice'} <ArrowDown size={18} aria-hidden="true" /></a>
           </div>
         </div>
         <HeroExercise />
@@ -136,6 +141,7 @@ function LearningCard({ icon: Icon, title, description, badge, children }: {
 }
 
 function CourseGrid() {
+  const hi=useHindi()
   return (
     <div className="course-grid">
       {courses.map(({ course, icon, difficulty }) => {
@@ -149,7 +155,7 @@ function CourseGrid() {
               <progress aria-label={`${course.title} progress`} value={completed.length} max={available} />
             </div>
             <a className="hero-button primary-button" href={last ? topicHref(course.id, last) : courseHref(course.id)}>
-              {last ? 'Continue Learning' : 'Start Course'} <ArrowRight size={16} aria-hidden="true" />
+              {last ? (hi?'आगे पढ़ें':'Continue Learning') : (hi?'कोर्स शुरू करें':'Start Course')} <ArrowRight size={16} aria-hidden="true" />
             </a>
           </LearningCard>
         )
@@ -241,37 +247,38 @@ export function App() {
 }
 
 function Homepage() {
+  const hi=useHindi()
   return (
     <div id="home">
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main">{hi?'मुख्य भाग पर जाएँ':'Skip to content'}</a>
       <Header />
       <main id="main" tabIndex={-1}>
         <Hero />
         <section id="courses" className="section-block container-shell" aria-labelledby="courses-title">
-          <SectionHeading id="courses-title" title="Courses">Choose a course and practice each topic with examples, assignments and quizzes.</SectionHeading>
+          <SectionHeading id="courses-title" title={hi?'कोर्स':'Courses'}>{hi?'कोर्स चुनें और उदाहरणों, असाइनमेंट और क्विज़ से हर विषय का अभ्यास करें।':'Choose a course and practice each topic with examples, assignments and quizzes.'}</SectionHeading>
           <CourseGrid />
-          <a className="hero-button outline-button mt-5" href="#/library">Browse all courses <ArrowRight size={16} aria-hidden="true" /></a>
+          <a className="hero-button outline-button mt-5" href="#/library">{hi?'सभी कोर्स देखें':'Browse all courses'} <ArrowRight size={16} aria-hidden="true" /></a>
         </section>
         <section id="practice" className="practice-section" aria-labelledby="practice-title">
           <div className="section-block container-shell">
-            <SectionHeading id="practice-title" title="Practice your skills">Try a short exercise and get feedback as you go.</SectionHeading>
-            <a className="hero-button outline-button" href="#/lab">Open code playground</a>
+            <SectionHeading id="practice-title" title={hi?'कौशल का अभ्यास करें':'Practice your skills'}>{hi?'एक छोटा सवाल हल करें और तुरंत प्रतिक्रिया पाएँ।':'Try a short exercise and get feedback as you go.'}</SectionHeading>
+            <a className="hero-button outline-button" href="#/lab">{hi?'कोड प्लेग्राउंड खोलें':'Open code playground'}</a>
             <div className="grid items-start gap-4 md:grid-cols-3">
               {exercises.map((exercise) => <PracticeCard key={exercise.title} exercise={exercise} />)}
             </div>
           </div>
         </section>
         <section id="about" className="section-block container-shell" aria-labelledby="about-title">
-          <SectionHeading id="about-title" title={`About ${brandName}`}>
-            CodeKarke AI is for college students, freshers, and job seekers. Practice the skills you’ll use on real projects, and learn how AI can help you write, test, and understand your code.
+          <SectionHeading id="about-title" title={hi?brandName+' का परिचय':`About ${brandName}`}>
+            {hi?'CodeKarke AI छात्रों और नौकरी की तैयारी करने वालों के लिए है। असली प्रोजेक्ट पर काम करें और AI की मदद से कोड लिखना, समझना और जाँचना सीखें।':'CodeKarke AI is for college students, freshers, and job seekers. Practice the skills you’ll use on real projects, and learn how AI can help you write, test, and understand your code.'}
           </SectionHeading>
         </section>
       </main>
       <footer className="site-footer">
         <div className="container-shell footer-inner">
-          <div><Brand /><p className="footer-tagline">{tagline}</p></div>
+          <div><Brand /><p className="footer-tagline">{hi?'खुद करके सीखें। AI के साथ बनाएँ।':tagline}</p></div>
           <nav aria-label="Footer navigation">
-            {navigation.map(({ label, href }) => <a key={href} href={href}>{label}</a>)}
+            {navigation.map(({ label, href }) => <a key={href} href={href}>{translate(label,hi)}</a>)}
           </nav>
         </div>
       </footer>

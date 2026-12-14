@@ -1,3 +1,5 @@
+import Classroom from './Classroom'
+import { LanguageButton, useHindi } from '../language'
 import { useContext, useEffect, useState } from 'react'
 import { Student } from '../account/Session'
 import { account } from '../account/client'
@@ -96,6 +98,7 @@ function Listings({student}:{student:string}) {
         {e.eventTime && <p>{new Date(e.eventTime).toLocaleString()} · Local time</p>}
         <p>{e.summary}</p>
         {e.link && e.category==='Lecture' && <LecturePlayer key={e.link} url={e.link}/>}
+        {e.link && e.category==='Live class' && <Classroom room={e.id} student={student}/>}
         {e.link?<p><a href={e.link} target="_blank" rel="noopener noreferrer">{e.category==='Lecture'?'Watch lecture':e.category==='Live class'?'Open classroom':'Apply'} ↗ {new URL(e.link).hostname}</a></p>:<p>Premium trial required. Contact your instructor.</p>}
         <button disabled={busy} onClick={()=>void run(saved?'unsave':'save',{id:e.id})}>{saved?'Remove bookmark':'Bookmark'}</button>
         {editable && <>
@@ -109,9 +112,10 @@ function Listings({student}:{student:string}) {
 }
 
 export default function Hub() {
+  const hindi=useHindi()
   const id=useContext(Student)?.snapshot.profile?.id
-  return <main className="practice"><a href="#/learning">← My learning</a>
-    <h1>Classes & careers</h1>
+  return <main className="practice"><a href="#/learning">← {hindi?'मेरी पढ़ाई':'My learning'}</a> <LanguageButton />
+    <h1>{hindi?'क्लास और करियर':'Classes & careers'}</h1>
     {id?<Listings student={id}/>:<p>Sign in on the Java server to browse classes, jobs and internships.</p>}
   </main>
 }

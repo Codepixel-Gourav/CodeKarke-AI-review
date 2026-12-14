@@ -120,4 +120,38 @@ class CommunityTest {
         hub.hub(teacher,instructor,"remove",ref);
         assertEquals(0,db.queryForObject("select count(*) from saved_listings where learner=?",Integer.class,reader));
     }
+
+    @Autowired ClassroomController classroom;
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void classroomChecksMembershipAndScopesAnswers() {
+        var host=UUID.randomUUID();
+        var learner=UUID.randomUUID();
+        var other=UUID.randomUUID();
+        var instructor=student(host,"class_teacher").getSession();
+        var pupil=student(learner,"pupil").getSession();
+        var peer=student(other,"peer").getSession();
+        db.update("update learners set instructor=true where id=?",host);
+        var room=UUID.randomUUID();
+        var second=UUID.randomUUID();
+        for (var listing:java.util.List.of(room,second)) {
+            db.update("insert into listings(id,author,category,title,summary,link,premium) values(?,?,'Live class','SQL','Practice','https://example.org',true)",listing,host);
+        }
+        var question=new ClassroomController.Action(null,"How does a join work?");
+        assertThrows(ResponseStatusException.class,()->classroom.classroom(learner,pupil,room,"ask",question));
+        db.update("update learners set premium_until=? where id in (?,?)",java.time.LocalDate.now(java.time.ZoneOffset.UTC),learner,other);
+        classroom.classroom(learner,pupil,room,"ask",question);
+        var id=db.queryForObject("select id from classroom_questions where listing=?",UUID.class,room);
+        var reply=new ClassroomController.Action(id,"It combines matching rows.");
+        assertThrows(ResponseStatusException.class,()->classroom.classroom(other,peer,room,"delete",reply));
+        assertThrows(ResponseStatusException.class,()->classroom.classroom(learner,pupil,room,"answer",reply));
+        assertThrows(ResponseStatusException.class,()->classroom.classroom(host,instructor,second,"answer",reply));
+        classroom.classroom(host,instructor,room,"answer",reply);
+        assertTrue(classroom.classroom(learner,pupil,room,"view",reply).toString().contains(reply.text()));
+        db.update("update learners set premium_until=? where id=?",java.time.LocalDate.of(2000,1,1),learner);
+        assertThrows(ResponseStatusException.class,()->classroom.classroom(learner,pupil,room,"view",reply));
+        db.update("delete from listings where id=?",room);
+        assertEquals(0,db.queryForObject("select count(*) from classroom_questions where listing=?",Integer.class,room));
+    }
 }

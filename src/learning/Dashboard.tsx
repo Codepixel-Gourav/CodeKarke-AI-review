@@ -1,3 +1,4 @@
+import { LanguageButton, useHindi } from '../language'
 import { Certificate } from './Certificate'
 import { active } from "../account/storage"
 import { Account } from '../account/Account'
@@ -32,6 +33,7 @@ function readLearning() {
 }
 
 export default function Dashboard() {
+  const hi=useHindi()
   const [learning, setLearning] = useState(readLearning)
   const title = useRef<HTMLHeadingElement>(null)
 
@@ -55,21 +57,22 @@ export default function Dashboard() {
       <header className="site-header">
         <div className="container-shell header-inner">
           <Brand />
-          <a className="learning-back" href="#/library"><ArrowLeft size={16} aria-hidden="true" /> All courses</a>
+          <a className="learning-back" href="#/library"><ArrowLeft size={16} aria-hidden="true" /> {hi?'सभी कोर्स':'All courses'}</a>
         </div>
       </header>
       <main className="container-shell learning-main">
-        <h1 ref={title} tabIndex={-1}>My learning</h1>
-        <p className="learning-intro">Resume a lesson, practice with the AI Tutor, or finish a course project.</p>
-        <a className="learning-back" href="#/lab">Open code playground</a>
+        <h1 ref={title} tabIndex={-1}>{hi?'मेरी पढ़ाई':'My learning'}</h1>
+        <p className="learning-intro">{hi?'पाठ जारी रखें, AI शिक्षक के साथ अभ्यास करें या अपना प्रोजेक्ट पूरा करें।':'Resume a lesson, practice with the AI Tutor, or finish a course project.'}</p>
+        <a className="learning-back" href="#/lab">{hi?'कोड प्लेग्राउंड खोलें':'Open code playground'}</a>
+        <LanguageButton />
         <Account />
-        <p><a className="learning-back" href="#/coach">Learning coach · Roadmap, coding judge and XP</a></p>
-        <p><a className="learning-back" href="#/hub">Classes, jobs and internships</a></p>
-        <a className="hero-button primary-button" href="#/practice">Daily challenge · Discussion · Career tools</a>
+        <p><a className="learning-back" href="#/coach">{hi?'लर्निंग कोच · पढ़ाई की योजना, कोड अभ्यास और XP':'Learning coach · Roadmap, coding judge and XP'}</a></p>
+        <p><a className="learning-back" href="#/hub">{hi?'क्लास, नौकरी और इंटर्नशिप':'Classes, jobs and internships'}</a></p>
+        <a className="hero-button primary-button" href="#/practice">{hi?'रोज़ का सवाल · चर्चा · करियर की तैयारी':'Daily challenge · Discussion · Career tools'}</a>
         <dl className="learning-totals">
-          <div><dt><BookOpen size={18} aria-hidden="true" /> Lessons completed</dt><dd>{completed} of {available}</dd></div>
-          <div><dt><ClipboardList size={18} aria-hidden="true" /> Quizzes attempted</dt><dd>{quizzes}</dd></div>
-          <div><dt><CheckCircle2 size={18} aria-hidden="true" /> Courses finished</dt><dd>{completedCourses} of {learning.length}</dd></div>
+          <div><dt><BookOpen size={18} aria-hidden="true" /> {hi?'पूरे किए गए पाठ':'Lessons completed'}</dt><dd>{completed} of {available}</dd></div>
+          <div><dt><ClipboardList size={18} aria-hidden="true" /> {hi?'हल किए गए क्विज़':'Quizzes attempted'}</dt><dd>{quizzes}</dd></div>
+          <div><dt><CheckCircle2 size={18} aria-hidden="true" /> {hi?'पूरे किए गए कोर्स':'Courses finished'}</dt><dd>{completedCourses} of {learning.length}</dd></div>
         </dl>
         <div className="learning-grid">
           {learning.map(({ course, completed, quizzes, milestones, projectTotal, next, finished }) => (
