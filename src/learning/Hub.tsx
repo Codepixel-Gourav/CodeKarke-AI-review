@@ -1,3 +1,4 @@
+import VideoRoom from './VideoRoom'
 import TestCheckout from './TestCheckout'
 import Classroom from './Classroom'
 import { LanguageButton, useHindi } from '../language'
@@ -8,7 +9,7 @@ import './practice.css'
 
 const types = ['Lecture','Live class','Internship','Job']
 type Entry = {id:string, category:string, title:string, summary:string, link?:string, eventTime?:number, premium:boolean}
-type Item = {entry:Entry, author:string, editable:boolean, saved:boolean, saves?:number}
+type Item = {video?:boolean, entry:Entry, author:string, editable:boolean, saved:boolean, saves?:number}
 type Board = {instructor:boolean, active:boolean, until:string, items:Item[]}
 
 function localTime(time?: number) {
@@ -94,12 +95,13 @@ function Listings({student}:{student:string}) {
       <input type="search" aria-label="Search listings" placeholder="Search by skill or company" value={search} onChange={e=>setSearch(e.target.value)} />
       <nav>{['All',...types,'Saved',...(board.instructor?['Manage']:[])].map(t=><button key={t} aria-pressed={t===filter} onClick={()=>setFilter(t)}>{t}</button>)}</nav>
       {!visible.length && <p>No matching listings yet.</p>}
-      {visible.map(({entry:e,author,saved,saves,editable})=><article key={e.id}>
+      {visible.map(({video,entry:e,author,saved,saves,editable})=><article key={e.id}>
         <small>{e.category} · @{author} {e.premium?'· Premium':''}</small>
         <h2>{e.title}</h2>
         {e.eventTime && <p>{new Date(e.eventTime).toLocaleString()} · Local time</p>}
         <p>{e.summary}</p>
         {e.link && e.category==='Lecture' && <LecturePlayer key={e.link} url={e.link}/>}
+        {video && e.link && <VideoRoom key={e.link} student={student} room={e.id} link={e.link}/>}
         {e.link && e.category==='Live class' && <Classroom room={e.id} student={student}/>}
         {e.link?<p><a href={e.link} target="_blank" rel="noopener noreferrer">{e.category==='Lecture'?'Watch lecture':e.category==='Live class'?'Open classroom':'Apply'} ↗ {new URL(e.link).hostname}</a></p>:<p>Premium trial required. Contact your instructor.</p>}
         <button disabled={busy} onClick={()=>void run(saved?'unsave':'save',{id:e.id})}>{saved?'Remove bookmark':'Bookmark'}</button>

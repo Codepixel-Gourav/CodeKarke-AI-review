@@ -16,8 +16,10 @@ class ClassroomController {
     private final AccountController accounts;
     private final JdbcTemplate db;
     private final String admin;
+    private final MeetingOrigin meeting;
 
-    ClassroomController(AccountController accounts, JdbcTemplate db, @Value("${ADMIN_LEARNER_ID:}") String admin) {
+    ClassroomController(AccountController accounts, JdbcTemplate db, @Value("${ADMIN_LEARNER_ID:}") String admin, MeetingOrigin meeting) {
+        this.meeting=meeting;
         this.accounts=accounts;
         this.db=db;
         this.admin=admin;
@@ -25,7 +27,7 @@ class ClassroomController {
 
     record Action(UUID id,String text) {}
     record Question(UUID id,String author,String question,String answer,boolean mine) {}
-    record Access(boolean moderator,boolean premium,LocalDate until) {}
+    record Access(boolean moderator,boolean premium,LocalDate until,String link) {}
 
     @PostMapping("/{room}/{action}")
     Object classroom(@RequestHeader("X-Student") UUID student,HttpSession session,
@@ -34,18 +36,22 @@ class ClassroomController {
         var forbidden=new ResponseStatusException(HttpStatus.FORBIDDEN);
         var invalid=new ResponseStatusException(HttpStatus.BAD_REQUEST);
         var access=db.query("""
-            select p.author,l.instructor,p.premium,l.premium_until
+            select p.author,l.instructor,p.premium,l.premium_until,p.link
             from listings p cross join learners l
             where p.id=? and p.category='Live class' and l.id=?
             """,(rs,n)->new Access(student.toString().equals(admin) ||
                 (student.equals(rs.getObject(1,UUID.class)) && rs.getBoolean(2)),
-                rs.getBoolean(3),rs.getObject(4,LocalDate.class)),room,student)
+                rs.getBoolean(3),rs.getObject(4,LocalDate.class),rs.getString(5)),room,student)
             .stream().findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (access.premium() && !access.moderator() && (access.until()==null ||
             access.until().isBefore(LocalDate.now(ZoneOffset.UTC)))) throw forbidden;
 
         String body=input.text()==null?"":input.text().strip();
         switch(action) {
+            case "meeting" -> {
+                if (!meeting.allows(access.link())) throw forbidden;
+                return Map.of("url",access.link());
+            }
             case "view" -> {}
             case "ask" -> {
                 if (body.isBlank() || body.length()>600) throw invalid;

@@ -17,15 +17,17 @@ class HubController {
     private final AccountController accounts;
     private final JdbcTemplate db;
     private final String admin;
+    private final MeetingOrigin meeting;
 
-    HubController(AccountController accounts, JdbcTemplate db, @Value("${ADMIN_LEARNER_ID:}") String admin) {
+    HubController(AccountController accounts, JdbcTemplate db, @Value("${ADMIN_LEARNER_ID:}") String admin, MeetingOrigin meeting) {
+        this.meeting=meeting;
         this.accounts=accounts;
         this.db=db;
         this.admin=admin;
     }
 
     record Entry(UUID id, String category, String title, String summary, String link, Long eventTime, Boolean premium) {}
-    record Listing(Entry entry, String author, boolean editable, boolean saved, Integer saves) {}
+    record Listing(Entry entry, String author, boolean editable, boolean saved, Integer saves, boolean video) {}
 
     private void validate(Entry e) {
         var bad = new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -89,7 +91,8 @@ class HubController {
                 String link = !premium || active || editable ? rs.getString(5) : null;
                 var entry = new Entry(rs.getObject(1,UUID.class),rs.getString(2),rs.getString(3),rs.getString(4),
                     link,rs.getObject(6,Long.class),premium);
-                return new Listing(entry,rs.getString(9),editable,rs.getBoolean(10),editable?rs.getInt(11):null);
+                return new Listing(entry,rs.getString(9),editable,rs.getBoolean(10),editable?rs.getInt(11):null,
+                    "Live class".equals(entry.category()) && meeting.allows(link));
             },id);
         return Map.of("items",items,"instructor",instructor,"active",active,"until",expiry==null?"":expiry.toString());
     }
