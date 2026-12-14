@@ -126,12 +126,12 @@ function Quiz({ questions, savedScore, onScore }: { questions: Topic['quiz']; sa
       </fieldset>
       <div className="quiz-actions">
         <button type="button" className="course-button outline" disabled={step === 0} onClick={() => goTo(step - 1)}>
-          <ArrowLeft size={16} aria-hidden="true" /> Previous
+          <ArrowLeft size={16} aria-hidden="true" /> {hi?"पिछला":"Previous"}
         </button>
         {lastStep
           ? <button type="submit" className="course-button" disabled={!allAnswered}>{hi?'क्विज़ जमा करें':'Submit Quiz'}</button>
           : <button type="button" className="course-button" disabled={answers[step] === undefined} onClick={() => goTo(step + 1)}>
-            Next <ArrowRight size={16} aria-hidden="true" />
+            {hi?"आगे":"Next"} <ArrowRight size={16} aria-hidden="true" />
           </button>}
       </div>
     </form>
@@ -139,69 +139,70 @@ function Quiz({ questions, savedScore, onScore }: { questions: Topic['quiz']; sa
 }
 
 export function Lesson({ topic, score, onScore }: { topic: Topic; score?: number; onScore: (score: number) => void }) {
+  const hi=useHindi()
   const { example } = topic
   return (
     <>
-      <LessonSection title="Learning objectives">
+      <LessonSection title={hi?'सीखने के लक्ष्य':'Learning objectives'}>
         <ul>{topic.objectives.map((item) => <li key={item}>{item}</li>)}</ul>
       </LessonSection>
-      <LessonSection title="What, Why and How">
+      <LessonSection title={hi?'क्या, क्यों और कैसे':'What, Why and How'}>
         <dl className="lesson-concepts">
-          <dt>What</dt><dd>{topic.what}</dd>
-          <dt>Why</dt><dd>{topic.why}</dd>
-          <dt>How</dt><dd>{topic.how}</dd>
-          <dt>Real-life example</dt><dd>{topic.analogy}</dd>
+          <dt>{hi?'क्या':'What'}</dt><dd>{topic.what}</dd>
+          <dt>{hi?'क्यों':'Why'}</dt><dd>{topic.why}</dd>
+          <dt>{hi?'कैसे':'How'}</dt><dd>{topic.how}</dd>
+          <dt>{hi?'रोज़मर्रा का उदाहरण':'Real-life example'}</dt><dd>{topic.analogy}</dd>
         </dl>
       </LessonSection>
-      <LessonSection title="Syntax">
+      <LessonSection title={hi?'लिखने का ढंग':'Syntax'}>
         <CodeBlock code={topic.syntax} label="Syntax" />
       </LessonSection>
-      <LessonSection title="Working Java example">
-        <p>Save the code as <code>Main.java</code>. With Java 17, run <code>javac Main.java</code> to compile it, then <code>java Main</code> to run it.</p>
+      <LessonSection title={hi?'जावा का उदाहरण':'Working Java example'}>
+        {hi?<p>कोड Main.java में रखें। Java 17 में javac Main.java से संकलित करें और java Main से चलाएँ।</p>:<p>Save the code as <code>Main.java</code>. With Java 17, run <code>javac Main.java</code> to compile it, then <code>java Main</code> to run it.</p>}
         <CodeBlock code={javaProgram(example.lines.map(([line]) => line).join('\n'))} label="Main.java" />
-        <h3>Line-by-line explanation</h3>
+        <h3>{hi?'हर पंक्ति का अर्थ':'Line-by-line explanation'}</h3>
         <ol>
-          <li><code>public class Main {'{'}</code> starts the class that holds the program.</li>
-          <li><code>public static void main(String[] args) {'{'}</code> marks where Java starts running the program.</li>
+          <li><code>public class Main {'{'}</code> {hi?'प्रोग्राम की क्लास शुरू करता है।':'starts the class that holds the program.'}</li>
+          <li><code>public static void main(String[] args) {'{'}</code> {hi?'प्रोग्राम का प्रवेश बिंदु है।':'marks where Java starts running the program.'}</li>
           {example.lines.map(([line, explanation]) => <li key={line}><code>{line}</code> {explanation}</li>)}
-          <li>The first closing brace ends the main method.</li>
-          <li>The second closing brace ends the class.</li>
+          <li>{hi?'पहला बंद कोष्ठक main को समाप्त करता है।':'The first closing brace ends the main method.'}</li>
+          <li>{hi?'दूसरा बंद कोष्ठक क्लास को समाप्त करता है।':'The second closing brace ends the class.'}</li>
         </ol>
-        <h3>Expected output</h3>
+        <h3>{hi?'अपेक्षित आउटपुट':'Expected output'}</h3>
         <pre className="lesson-output">{example.output}</pre>
       </LessonSection>
-      <LessonSection title="Common mistakes">
+      <LessonSection title={hi?'आम गलतियाँ':'Common mistakes'}>
         <div className="lesson-note"><TriangleAlert size={19} aria-hidden="true" /><ul>{topic.mistakes.map((item) => <li key={item}>{item}</li>)}</ul></div>
       </LessonSection>
-      <LessonSection title="Predict the Output">
-        <p>Read each snippet as if it were inside <code>main</code>. Write down your predicted output, then check the answer.</p>
+      <LessonSection title={hi?'आउटपुट का अनुमान':'Predict the Output'}>
+        {hi?<p>कोड को main के अंदर मानें। पहले आउटपुट लिखें और फिर उत्तर देखें।</p>:<p>Read each snippet as if it were inside <code>main</code>. Write down your predicted output, then check the answer.</p>}
         {topic.predictions.map(({ code, output, explanation }, index) => (
           <details className="lesson-details" key={code}>
-            <summary>Prediction {index + 1}</summary>
+            <summary>{hi?'अनुमान ':'Prediction '}{index + 1}</summary>
             <CodeBlock code={code} label={`prediction ${index + 1} code`} />
-            <details className="lesson-details"><summary>Show answer</summary><pre className="lesson-output">{output}</pre><p>{explanation}</p></details>
+            <details className="lesson-details"><summary>{hi?'उत्तर देखें':'Show answer'}</summary><pre className="lesson-output">{output}</pre><p>{explanation}</p></details>
           </details>
         ))}
       </LessonSection>
-      <LessonSection title="Debug the Code">
-        <p>Imagine each snippet inside <code>main</code>. Find the problem and try a fix before opening the solution.</p>
+      <LessonSection title={hi?'कोड की गलती सुधारें':'Debug the Code'}>
+        {hi?<p>कोड को main के अंदर मानें। समाधान से पहले खुद गलती सुधारें।</p>:<p>Imagine each snippet inside <code>main</code>. Find the problem and try a fix before opening the solution.</p>}
         {topic.debugging.map(({ code, fix, output, explanation }, index) => (
           <details className="lesson-details" key={code}>
-            <summary>Debug exercise {index + 1}</summary>
+            <summary>{hi?'सुधार अभ्यास ':'Debug exercise '}{index + 1}</summary>
             <CodeBlock code={code} label={`debug exercise ${index + 1} code`} />
             <details className="lesson-details">
-              <summary>Show fix</summary>
+              <summary>{hi?'सुधार देखें':'Show fix'}</summary>
               <CodeBlock code={fix} label={`debug exercise ${index + 1} fix`} />
               <pre className="lesson-output">{output}</pre><p>{explanation}</p>
             </details>
           </details>
         ))}
       </LessonSection>
-      <LessonSection title="Interview questions">
+      <LessonSection title={hi?'इंटरव्यू के सवाल':'Interview questions'}>
         {topic.interview.map(([question, answer]) => <details className="lesson-details" key={question}><summary>{question}</summary><p>{answer}</p></details>)}
       </LessonSection>
-      <LessonSection title="Topic quiz"><Quiz questions={topic.quiz} savedScore={score} onScore={onScore} /></LessonSection>
-      <LessonSection title="Practical assignment"><p>{topic.assignment}</p></LessonSection>
+      <LessonSection title={hi?'पाठ की क्विज़':'Topic quiz'}><Quiz questions={topic.quiz} savedScore={score} onScore={onScore} /></LessonSection>
+      <LessonSection title={hi?'अभ्यास कार्य':'Practical assignment'}><p>{topic.assignment}</p></LessonSection>
     </>
   )
 }

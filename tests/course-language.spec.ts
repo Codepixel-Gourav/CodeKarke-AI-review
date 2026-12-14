@@ -4,7 +4,7 @@ import { hindiEdition } from "../src/courses/hindi"
 import { projects } from "../src/courses/projects"
 
 test('Bilingual courses share progress, quiz scores and project checks across languages',async({page})=>{
-  test.setTimeout(90000)
+  test.setTimeout(180000)
   await page.setViewportSize({width:375,height:812})
   await page.goto('./#/sql/select')
   const code=await page.locator('.lesson-content pre').first().textContent()
@@ -21,17 +21,11 @@ test('Bilingual courses share progress, quiz scores and project checks across la
   await expect(page.getByText(/Saved score/)).toContainText('1/1')
   await expect(page.getByRole('button',{name:'Completed',exact:true})).toHaveAttribute('aria-pressed','true')
   await page.getByRole('button',{name:'हिन्दी'}).click()
-  for (const [course,ids] of Object.entries({
-    git:['commits','branches','review','history','ignore','ranges'],
-    linux:['shell','pipes','permissions','quoting','streams','fields'],
-    web:['structure','layout','forms','focus','media','images'],
-    javascript:['values','functions','async','totals','groups','immutability'],
-    sql:['select','joins','aggregates','transactions','windows','indexes'],
-    python:['values','collections','files','tests','generators','records'],
-  })) {
-    for (const id of ids) {
+  for (const source of catalog) {
+    const course=source.id
+    for (const {id,title} of hindiEdition(source)!.course.lessons) {
       await page.goto('./#/'+course+'/'+id)
-      await expect(page.locator('h1')).toHaveText(/[अ-ह]/)
+      await expect(page.locator('h1')).toHaveText(title)
       await expect(page.locator('legend')).toHaveText(/[अ-ह]/)
       await expect(page.getByRole('heading',{name:'अभ्यास कार्य'})).toBeVisible()
     }
@@ -45,14 +39,21 @@ test('Bilingual courses share progress, quiz scores and project checks across la
 })
 
 test('Hindi courses preserve code, scoring and project IDs and skip edited editions',()=>{
-  for (const id of ['git','linux','web','javascript','sql','python']) {
-    const source=catalog.find(course=>course.id===id)!
+  for (const source of catalog) {
+    const id=source.id
     const {course,project}=hindiEdition(source)!
     expect(course.lessons.map(item=>item.id)).toEqual(source.lessons.map(item=>item.id))
     expect(project.milestones.map(([key])=>key)).toEqual(projects[id].milestones.map(([key])=>key))
     course.lessons.forEach((item,index)=>{
       const original=source.lessons[index]
-      expect(item.example).toEqual(original.example)
+      if ('objectives' in item && 'objectives' in original) {
+        expect(item.example.lines.map(line=>line[0])).toEqual(original.example.lines.map(line=>line[0]))
+        expect(item.example.output).toEqual(original.example.output)
+      } else expect(item.example).toEqual(original.example)
+      for (const [question,,,reason] of item.quiz) {
+        expect(question).toMatch(/[अ-ह]/)
+        expect(reason).toMatch(/[अ-ह]/)
+      }
       expect(item.quiz.map(q=>[q[1].length,q[2]])).toEqual(original.quiz.map(q=>[q[1].length,q[2]]))
     })
     expect(hindiEdition(structuredClone(source))).toBeUndefined()
