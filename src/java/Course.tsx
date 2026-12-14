@@ -1,3 +1,6 @@
+import { useMemo } from 'react'
+import { LanguageButton, useHindi } from '../language'
+import { hindiEdition } from '../courses/hindi'
 import { lessonCode } from '../lab/lesson'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Menu } from 'lucide-react'
@@ -31,12 +34,15 @@ function Roadmap({ course, active, completed, onNavigate }: { course: CourseDefi
   )
 }
 
-export default function Course({ course, topicId }: { course: CourseDefinition; topicId: string }) {
+export default function Course({ course: original, topicId }: { course: CourseDefinition; topicId: string }) {
+  const hi=useHindi()
+  const edition=useMemo(()=>hi?hindiEdition(original):undefined,[original,hi])
+  const course:CourseDefinition=edition?.course??original
   const topics = course.lessons
   const overview = courseHref(course.id)
   const projectHref = topicHref(course.id, 'project')
   const isProject = topicId === 'project'
-  const project = projects[course.id]
+  const project = edition?.project??projects[course.id]
   const index = topics.findIndex((topic) => topic.id === topicId)
   const topic = topics[index]
   const runnable = topic && lessonCode(course, topic)
@@ -74,9 +80,9 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
 
   const progressPanel = (
     <section className="course-progress" aria-labelledby="java-progress-title">
-      <div><h2 id="java-progress-title"><label htmlFor="java-progress">Course progress</label></h2><strong>{percentage}%</strong></div>
+      <div><h2 id="java-progress-title"><label htmlFor="java-progress">{hi?'कोर्स की प्रगति':'Course progress'}</label></h2><strong>{percentage}%</strong></div>
       <progress id="java-progress" value={progress.completed.length} max={topics.length} />
-      <p>{progress.completed.length} of {topics.length} available lessons completed <span aria-hidden="true">·</span> {remaining} remaining</p>
+      <p>{hi ? `${topics.length} में से ${progress.completed.length} पाठ पूरे हुए` : `${progress.completed.length} of ${topics.length} available lessons completed`} <span aria-hidden="true">·</span> {remaining} {hi?'बाकी':'remaining'}</p>
       {storageError && <p role="status">Your progress could not be saved in this browser.</p>}
     </section>
   )
@@ -90,9 +96,10 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
       <header className="course-header">
         <div className="container-shell">
           <Brand />
+          <LanguageButton />
           <nav aria-label="Course links">
-            <a className="course-back" href="#courses"><ArrowLeft size={16} aria-hidden="true" /> All courses</a>
-            <a className="course-brand" href={overview}>Course overview</a>
+            <a className="course-back" href="#courses"><ArrowLeft size={16} aria-hidden="true" /> {hi?'सभी कोर्स':'All courses'}</a>
+            <a className="course-brand" href={overview}>{hi?'कोर्स का परिचय':'Course overview'}</a>
           </nav>
         </div>
       </header>
@@ -100,28 +107,28 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
       <div className="container-shell course-layout">
         <aside className="course-sidebar" ref={sidebar}>
           <button className="course-menu" type="button" aria-expanded={menuOpen} aria-controls="java-chapters"
-            onClick={() => setMenuOpen(!menuOpen)}><Menu size={18} aria-hidden="true" /> Chapters</button>
+            onClick={() => setMenuOpen(!menuOpen)}><Menu size={18} aria-hidden="true" /> {hi?'अध्याय':'Chapters'}</button>
           <nav id="java-chapters" className={menuOpen ? 'chapters is-open' : 'chapters'} aria-label="Course chapters">
-            <h2>Chapters</h2>
+            <h2>{hi?'अध्याय':'Chapters'}</h2>
             <Roadmap course={course} active={topic?.id} completed={progress.completed} onNavigate={() => setMenuOpen(false)} />
             <a className="project-sidebar-link" href={projectHref} aria-current={isProject ? 'page' : undefined}
-              onClick={() => setMenuOpen(false)}>Course project</a>
+              onClick={() => setMenuOpen(false)}>{hi?'कोर्स प्रोजेक्ट':'Course project'}</a>
           </nav>
         </aside>
 
         <main ref={main} className="course-main" tabIndex={-1}>
           {topic && <nav className="lesson-breadcrumbs" aria-label="Breadcrumb">
-            <a href="#courses">Courses</a><span aria-hidden="true">/</span>
+            <a href="#courses">{hi?'कोर्स':'Courses'}</a><span aria-hidden="true">/</span>
             <a href={overview}>{course.title}</a><span aria-hidden="true">/</span>
             <span aria-current="page">{topic.title}</span>
           </nav>}
           {topic ? (
             <>
               <div className="course-title">
-                <p>Topic {chapterNumber(index)}</p>
+                <p>{hi?'पाठ':'Topic'} {chapterNumber(index)}</p>
                 <h1>{topic.title}</h1>
-                {runnable && <a className="course-button outline" href={runnable.href}>Try in playground</a>}
-                <a className="course-button outline" href={tutorHref(course.id, topic.id)}>Learn with AI Tutor</a>
+                {runnable && <a className="course-button outline" href={runnable.href}>{hi?'प्लेग्राउंड में चलाएँ':'Try in playground'}</a>}
+                <a className="course-button outline" href={tutorHref(course.id, topic.id)}>{hi?'AI शिक्षक से सीखें':'Learn with AI Tutor'}</a>
               </div>
               {progressPanel}
               <div className="lesson-content">
@@ -131,27 +138,27 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
               </div>
               <div className="lesson-controls">
                 <button type="button" className="course-button" aria-pressed={completed} onClick={() => toggleCompleted(topic.id)}>
-                  {completed ? <><Check size={17} aria-hidden="true" /> Completed</> : 'Mark as Completed'}
+                  {completed ? <><Check size={17} aria-hidden="true" /> {hi?'पूरा हुआ':'Completed'}</> : (hi?'पूरा चिह्नित करें':'Mark as Completed')}
                 </button>
                 <nav aria-label="Topic navigation">
                   {previous
-                    ? <a className="course-button outline" href={topicHref(course.id, previous.id)}><ArrowLeft size={16} aria-hidden="true" /><span>Previous Topic<small>{previous.title}</small></span></a>
-                    : <button type="button" className="course-button outline" disabled>Previous Topic</button>}
+                    ? <a className="course-button outline" href={topicHref(course.id, previous.id)}><ArrowLeft size={16} aria-hidden="true" /><span>{hi?'पिछला पाठ':'Previous Topic'}<small>{previous.title}</small></span></a>
+                    : <button type="button" className="course-button outline" disabled>{hi?'पिछला पाठ':'Previous Topic'}</button>}
                   {next
-                    ? <a className="course-button outline" href={topicHref(course.id, next.id)}><span>Next Topic<small>{next.title}</small></span><ArrowRight size={16} aria-hidden="true" /></a>
-                    : <a className="course-button outline" href={projectHref}>Open course project <ArrowRight size={16} aria-hidden="true" /></a>}
+                    ? <a className="course-button outline" href={topicHref(course.id, next.id)}><span>{hi?'अगला पाठ':'Next Topic'}<small>{next.title}</small></span><ArrowRight size={16} aria-hidden="true" /></a>
+                    : <a className="course-button outline" href={projectHref}>{hi?'प्रोजेक्ट खोलें':'Open course project'} <ArrowRight size={16} aria-hidden="true" /></a>}
                 </nav>
               </div>
             </>
           ) : isProject ? (
             <>
               <div className="course-title">
-                <p>Course project</p>
+                <p>{hi?'कोर्स प्रोजेक्ट':'Course project'}</p>
                 <h1>{project.title}</h1>
                 <p>{project.goal}</p>
               </div>
               {progressPanel}
-              <Project course={course} completedLessons={progress.completed.length} />
+              <Project project={project} translated={!!edition} course={course} completedLessons={progress.completed.length} />
             </>
           ) : (
             <>
@@ -160,25 +167,25 @@ export default function Course({ course, topicId }: { course: CourseDefinition; 
                 {topicId && <p role="status">Lesson not found. Choose a lesson from Chapters.</p>}
                 <p>{course.description}</p>
                 <a className="course-button" href={remaining === 0 ? projectHref : topicHref(course.id, progress.last ?? topics[0].id)}>
-                  {remaining === 0 ? "Go to course project" : "Continue Learning"} <ArrowRight size={17} aria-hidden="true" />
+                  {remaining === 0 ? (hi?'प्रोजेक्ट पर जाएँ':'Go to course project') : (hi?'आगे पढ़ें':'Continue Learning')} <ArrowRight size={17} aria-hidden="true" />
                 </a>
               </div>
               {progressPanel}
               <section className="lesson-section">
-                <h2>Course project</h2>
+                <h2>{hi?'कोर्स प्रोजेक्ट':'Course project'}</h2>
                 <p>{project.goal}</p>
-                <a className="course-button outline" href={projectHref}>Open course project <ArrowRight size={16} aria-hidden="true" /></a>
+                <a className="course-button outline" href={projectHref}>{hi?'प्रोजेक्ट खोलें':'Open course project'} <ArrowRight size={16} aria-hidden="true" /></a>
               </section>
               <section className="lesson-section">
-                <h2>Completed lessons</h2>
+                <h2>{hi?'पूरे किए गए पाठ':'Completed lessons'}</h2>
                 {progress.completed.length ? <ul>{topics.filter(({ id }) => progress.completed.includes(id)).map(({ id, title }) => (
                   <li key={id}><a href={topicHref(course.id, id)}>{title}</a></li>
-                ))}</ul> : <p>No lessons completed yet.</p>}
+                ))}</ul> : <p>{hi?'अभी कोई पाठ पूरा नहीं हुआ है।':'No lessons completed yet.'}</p>}
               </section>
             </>
           )}
           {!isProject && <div className="course-reset">
-            <button type="button" onClick={resetProgress}>Reset progress</button>
+            <button type="button" onClick={resetProgress}>{hi?'प्रगति रीसेट करें':'Reset progress'}</button>
           </div>}
         </main>
       </div>

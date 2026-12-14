@@ -3,13 +3,14 @@ import { progressStorage } from '../account/storage'
 import { useState } from 'react'
 import type { CourseDefinition } from './catalog'
 import { projectStorageKey, readProjectProgress } from './project-progress'
-import { projects } from './projects'
+import type { ProjectDefinition } from './projects'
 
-export function Project({ course, completedLessons }: {
+export function Project({ course, completedLessons, project, translated:hi }: {
   course: CourseDefinition
+  project:ProjectDefinition
+  translated:boolean
   completedLessons: number
 }) {
-  const project = projects[course.id]
   const [checked, setChecked] = useState(() => readProjectProgress(course.id))
   const [storageError, setStorageError] = useState(false)
   const count = project.milestones.length
@@ -29,8 +30,8 @@ export function Project({ course, completedLessons }: {
   return (
     <>
       <section className="lesson-section" aria-labelledby="project-milestones">
-        <h2 id="project-milestones">Project milestones</h2>
-        <p role="status">{courseComplete ? 'Course and project complete.' : `${checked.length} of ${count} milestones completed.`}</p>
+        <h2 id="project-milestones">{hi?'प्रोजेक्ट के चरण':'Project milestones'}</h2>
+        <p role="status">{hi ? (courseComplete?'कोर्स और प्रोजेक्ट पूरे हुए।':`${count} में से ${checked.length} चरण पूरे हुए।`) : courseComplete ? 'Course and project complete.' : `${checked.length} of ${count} milestones completed.`}</p>
         <progress aria-label="Project progress" value={checked.length} max={count} />
         <div className="project-checklist">
           {project.milestones.map(([id, description]) => (
@@ -43,10 +44,10 @@ export function Project({ course, completedLessons }: {
         {storageError && <p role="alert">Project progress could not be saved in this browser.</p>}
       </section>
       <section className="lesson-section">
-        <h2>Verify your work</h2>
+        <h2>{hi?'अपना काम जाँचें':'Verify your work'}</h2>
         <p>{project.checks}</p>
       </section>
-      <Challenge course={course} />
+      <Challenge course={course} translated={hi} />
     </>
   )
 }

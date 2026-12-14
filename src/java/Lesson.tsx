@@ -1,3 +1,4 @@
+import { useHindi } from '../language'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, Clipboard, RotateCcw, TriangleAlert, X } from 'lucide-react'
@@ -43,6 +44,7 @@ function LessonSection({ title, children }: { title: string; children: ReactNode
 }
 
 function Quiz({ questions, savedScore, onScore }: { questions: Topic['quiz']; savedScore?: number; onScore: (score: number) => void }) {
+  const hi=useHindi()
   const [answers, setAnswers] = useState<Record<number, number>>({})
   const [submitted, setSubmitted] = useState(false)
   const [step, setStep] = useState(0)
@@ -68,9 +70,9 @@ function Quiz({ questions, savedScore, onScore }: { questions: Topic['quiz']; sa
     return (
       <div className="quiz-results">
         <div className="quiz-result-summary">
-          <h3 ref={title} tabIndex={-1}>Quiz results</h3>
-          <p role="status">Quiz score: <strong>{result}/{questions.length}</strong></p>
-          <p>{result} correct <span aria-hidden="true">·</span> {questions.length - result} incorrect</p>
+          <h3 ref={title} tabIndex={-1}>{hi?'क्विज़ का नतीजा':'Quiz results'}</h3>
+          <p role="status">{hi?'क्विज़ के अंक':'Quiz score:'} <strong>{result}/{questions.length}</strong></p>
+          <p>{result} {hi?'सही':'correct'} <span aria-hidden="true">·</span> {questions.length - result} {hi?'गलत':'incorrect'}</p>
         </div>
         <ol className="quiz-review">
           {questions.map(([prompt, choices, correct, explanation], index) => {
@@ -79,11 +81,11 @@ function Quiz({ questions, savedScore, onScore }: { questions: Topic['quiz']; sa
               <li key={prompt} data-result={isCorrect ? 'correct' : 'incorrect'}>
                 <strong className="quiz-outcome">
                   {isCorrect ? <Check size={17} aria-hidden="true" /> : <X size={17} aria-hidden="true" />}
-                  {isCorrect ? 'Correct' : 'Incorrect'}
+                  {isCorrect ? (hi?'सही':'Correct') : (hi?'गलत':'Incorrect')}
                 </strong>
                 <h4>{prompt}</h4>
-                <p>Your answer: {choices[answers[index]]}</p>
-                {!isCorrect && <p>Correct answer: {choices[correct]}</p>}
+                <p>{hi?'आपका उत्तर':'Your answer:'} {choices[answers[index]]}</p>
+                {!isCorrect && <p>{hi?'सही उत्तर':'Correct answer:'} {choices[correct]}</p>}
                 <p className="quiz-explanation">{explanation}</p>
               </li>
             )
@@ -94,7 +96,7 @@ function Quiz({ questions, savedScore, onScore }: { questions: Topic['quiz']; sa
           setAnswers({})
           setStep(0)
           setSubmitted(false)
-        }}><RotateCcw size={16} aria-hidden="true" /> Retry Quiz</button>
+        }}><RotateCcw size={16} aria-hidden="true" /> {hi?'दोबारा कोशिश करें':'Retry Quiz'}</button>
       </div>
     )
   }
@@ -108,8 +110,8 @@ function Quiz({ questions, savedScore, onScore }: { questions: Topic['quiz']; sa
       setSubmitted(true)
     }}>
       <div className="quiz-step">
-        <h3 ref={title} tabIndex={-1}>Question {step + 1} of {questions.length}</h3>
-        {savedScore !== undefined && <p>Saved score: {savedScore}/{questions.length}</p>}
+        <h3 ref={title} tabIndex={-1}>{hi?`प्रश्न ${step+1} / ${questions.length}`:`Question ${step+1} of ${questions.length}`}</h3>
+        {savedScore !== undefined && <p>{hi?'सहेजे गए अंक':'Saved score:'} {savedScore}/{questions.length}</p>}
       </div>
       <progress aria-label="Quiz progress" value={step + 1} max={questions.length} />
       <fieldset key={question} className="lesson-question">
@@ -127,7 +129,7 @@ function Quiz({ questions, savedScore, onScore }: { questions: Topic['quiz']; sa
           <ArrowLeft size={16} aria-hidden="true" /> Previous
         </button>
         {lastStep
-          ? <button type="submit" className="course-button" disabled={!allAnswered}>Submit Quiz</button>
+          ? <button type="submit" className="course-button" disabled={!allAnswered}>{hi?'क्विज़ जमा करें':'Submit Quiz'}</button>
           : <button type="button" className="course-button" disabled={answers[step] === undefined} onClick={() => goTo(step + 1)}>
             Next <ArrowRight size={16} aria-hidden="true" />
           </button>}
@@ -207,15 +209,16 @@ export function Lesson({ topic, score, onScore }: { topic: Topic; score?: number
 export function GuidedTopic({ topic, language, score, onScore }: {
   topic: GuidedLesson; language: string; score?: number; onScore: (score: number) => void
 }) {
+  const hi=useHindi()
   return (
     <>
-      <LessonSection title="Concept"><p>{topic.explanation}</p></LessonSection>
-      <LessonSection title="Worked example">
+      <LessonSection title={hi?'अवधारणा':'Concept'}><p>{topic.explanation}</p></LessonSection>
+      <LessonSection title={hi?'उदाहरण और नतीजा':'Worked example'}>
         <CodeBlock code={topic.example} language={language} label="Worked example code" />
         <p>{topic.walkthrough}</p>
       </LessonSection>
-      <LessonSection title="Practical assignment"><p>{topic.assignment}</p></LessonSection>
-      <LessonSection title="Topic quiz"><Quiz questions={topic.quiz} savedScore={score} onScore={onScore} /></LessonSection>
+      <LessonSection title={hi?'अभ्यास कार्य':'Practical assignment'}><p>{topic.assignment}</p></LessonSection>
+      <LessonSection title={hi?'पाठ की क्विज़':'Topic quiz'}><Quiz questions={topic.quiz} savedScore={score} onScore={onScore} /></LessonSection>
     </>
   )
 }

@@ -63,15 +63,19 @@ const challenges: Record<CourseDefinition['id'], [string, string, string, string
   ],
 }
 
-export function Challenge({ course }: { course: CourseDefinition }) {
+const hindiChallenges:typeof challenges={
+  sql:['हर ग्राहक का सबसे नया टिकट खोजें','SQLite में tickets(id, customer, opened_at) बनाएँ। A के लिए एक ही समय पर टिकट 1 और 2, और B के लिए टिकट 3 जोड़ें। हर ग्राहक का एक टिकट दिखाएँ। समय बराबर हो तो बड़ी id चुनें।',challenges.sql[2],'A के लिए 2 और B के लिए 3 मिलना चाहिए। A के लिए पहले के समय का टिकट 4 जोड़ें। नतीजा वही रहना चाहिए।'],
+  python:['पूरी फ़ाइल लोड किए बिना रिपोर्ट बनाएँ','CSV से subject और minutes पढ़ें। हर विषय के मिनट जोड़ें और गलत पंक्तियों के नंबर अलग दिखाएँ।','फ़ाइल खोलते समय newline="" और encoding="utf-8" रखें। csv.DictReader से पढ़ें, int से मिनट निकालें और ऋणात्मक मान अस्वीकार करें। योग के लिए collections.Counter और पंक्ति के लिए reader.line_num उपयोग करें।','हेडर के बाद math,15 और math,20 फिर science,-1 डालें। math के लिए 35 मिनट और चौथी पंक्ति पर त्रुटि मिलनी चाहिए। उद्धरण चिह्नों में कॉमा वाला विषय भी जाँचें।']
+}
+export function Challenge({ course, translated:hi }: { course: CourseDefinition, translated:boolean }) {
   if (!Object.hasOwn(challenges, course.id)) return null
-  const [title, task, hint, check] = challenges[course.id]
+  const [title, task, hint, check] = (hi?hindiChallenges[course.id]:null)??challenges[course.id]
   return <section className="lesson-section">
-    <h2>Advanced challenge</h2>
+    <h2>{hi?'उन्नत चुनौती':'Advanced challenge'}</h2>
     <h3>{title}</h3>
     <p>{task}</p>
-    <details><summary>Show a hint</summary><p>{hint}</p></details>
-    <details><summary>Check your result</summary><p>{check}</p></details>
-    {(course.id === 'sql' || course.id === 'javascript') && <a className="learning-back" href="#/lab">Open code playground</a>}
+    <details><summary>{hi?'संकेत देखें':'Show a hint'}</summary><p>{hint}</p></details>
+    <details><summary>{hi?'नतीजा जाँचें':'Check your result'}</summary><p>{check}</p></details>
+    {(course.id === 'sql' || course.id === 'javascript') && <a className="learning-back" href="#/lab">{hi?'कोड प्लेग्राउंड खोलें':'Open code playground'}</a>}
   </section>
 }
