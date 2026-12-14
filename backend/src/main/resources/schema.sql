@@ -102,3 +102,11 @@ create table if not exists course_audit (
   new_revision uuid,
   occurred_at timestamp with time zone not null default current_timestamp
 );
+
+create table if not exists course_versions (
+  version_id bigint generated always as identity primary key,
+  slug varchar(60) not null references course_editions(slug) on delete cascade,
+  document text not null,
+  archived_at timestamp with time zone not null default current_timestamp
+);
+create index if not exists course_versions_by_slug on course_versions(slug,version_id);

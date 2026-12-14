@@ -93,6 +93,8 @@ Open **Course activity** in Studio to see the latest 50 successful changes acros
 
 On the Spring Boot app, administrators can open **My learning → Admin panel → Open course studio**. Choose a bundled course or create a course with a stable lowercase ID, for example `data-practice`. Add or reorder lessons, write examples, set correct answers and feedback, and define a project with milestones. Save incomplete work as a draft. Publishing requires complete lessons, distinct answer choices and project checks.
 
+Select a saved edition and open **Previous published versions**. Replacing or unpublishing a live Studio course archives its outgoing content in the same transaction. Each course retains up to 20 such snapshots starting with this update. Opening a copy only changes the editor. Review the lessons and project, then choose **Save draft** or **Publish course**. A stale revision still blocks saving. Deleting the edition also deletes its snapshots. The activity log remains.
+
 A later draft stays separate from the published edition. Other learners see published changes on reload. Unpublishing a custom course hides it while keeping its draft. Deleting an edition removes its draft and published version. For a bundled course both actions restore the bundled version for learners. The extended Java exercises remain in source while the editor updates the shared lesson fields. Avoid reusing IDs for unrelated content because learning progress follows IDs. GitHub Pages serves the bundled catalog only.
 
 ## Practice and careers

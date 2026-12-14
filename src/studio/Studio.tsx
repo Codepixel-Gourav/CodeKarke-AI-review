@@ -51,6 +51,38 @@ function CourseHistory({ learner, editions }: { learner: string, editions: Editi
   </details>
 }
 
+type Version = { id: number, archivedAt: string }
+
+function Versions({ learner, slug, busy, load }: {
+  learner: string, slug: string, busy: boolean, load: (id: number) => void
+}) {
+  const [open, toggle] = useState(false)
+  const [versions, show] = useState<Version[] | null>()
+  useEffect(() => {
+    if (!open) return
+    let active = true
+    show(undefined)
+    account<Version[]>('/courses/versions/' + slug, {}, learner).then(
+      result => { if (active) show(result) },
+      () => { if (active) show(null) },
+    )
+    return () => { active = false }
+  }, [open, learner, slug])
+  return <details className="course-history" onToggle={event => toggle(event.currentTarget.open)}>
+    <summary>Previous published versions · {slug}</summary>
+    {open && (versions === undefined ? <p>Loading versions…</p> :
+      versions === null ? <p>Could not load versions. Close and reopen to retry.</p> :
+      !versions.length ? <p>No previous publications archived yet.</p> :
+      <>
+        <p>Open a copy in the editor. Save it as a draft or publish after review. Up to 20 versions are kept.</p>
+        <ol>{versions.map(version => <li key={version.id}>
+          <button disabled={busy} onClick={() => load(version.id)}>Open version #{version.id}</button>
+          Archived <time dateTime={version.archivedAt}>{new Date(version.archivedAt).toLocaleString()}</time>
+        </li>)}</ol>
+      </>)}
+  </details>
+}
+
 export default function Studio() {
   const user = useContext(Student)?.snapshot.profile
   const [editions, list] = useState<Edition[]>()
@@ -96,6 +128,21 @@ export default function Studio() {
       ? <textarea rows={rows} value={value} onChange={e => change(() => update(e.target.value))} />
       : <input value={value} onChange={e => change(() => update(e.target.value))} />}</label>
   }
+  async function loadVersion(id: number) {
+    if (!user || !edition || busy) return
+    if (dirty && !confirm('Discard unsaved edits and open this version?')) return
+    wait(true)
+    try {
+      const copy = await account<CourseDocument>('/courses/versions/' + edition.slug + '/' + id, {}, user.id)
+      set(copy)
+      select(0)
+      mark(true)
+      notify('Opened version #' + id + ' for review. Saved draft and live course are unchanged.')
+    } catch {
+      notify('Could not open this version. Refresh the version list and try again.')
+    } finally { wait(false) }
+  }
+
   async function save(action: string) {
     if (!user || !editions) return
     if (!selected && (catalog.some(c => c.id === course.id) || editions.some(e => e.slug === course.id))) {
@@ -103,7 +150,9 @@ export default function Studio() {
       return
     }
     if (['remove','unpublish'].includes(action) &&
-        !confirm('Withdraw this edition? Built-in courses return to their bundled version. Unsaved edits will be lost.')) return
+        !confirm(action === 'remove'
+          ? 'Delete this edition, its draft and all archived versions? This cannot be undone.'
+          : 'Withdraw this edition? Built-in courses return to their bundled version. Unsaved edits will be lost.')) return
     wait(true)
     try {
       const result = await account<Edition[]>('/courses/' + action, {
@@ -138,6 +187,7 @@ export default function Studio() {
         <button disabled={busy} onClick={() => save('draft')}>Save draft</button>
         <button className="publish" disabled={busy} onClick={() => save('publish')}>Publish course</button>
       </div>
+      {edition && <Versions key={edition.revision} learner={user.id} slug={edition.slug} busy={busy} load={loadVersion} />}
       <p role="status">{message || (dirty ? 'Unsaved changes' : 'Select a course or start a new one.')}</p>
       <fieldset disabled={busy}>
         <legend>Course details</legend>

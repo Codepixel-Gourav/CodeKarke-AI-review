@@ -19,7 +19,7 @@ Pushes to the `review` branch run frontend builds, Java packaging and browser te
 3. Add the course to the catalog once approved. Use permanent IDs for courses, lessons and project milestones. The browser uses these IDs to match saved progress.
 4. Run the automated catalog and browser checks before deploying. Roll back a release to the last known-good artifact if a published course or route breaks.
 
-Git and CI ship the bundled catalog. Course Studio publishes database editions on the Spring Boot server. Include course_editions and course_audit when backing up the database.
+Git and CI ship the bundled catalog. Course Studio publishes database editions on the Spring Boot server. Include course_editions, course_versions and course_audit when backing up the database.
 
 ## Live launch gates
 

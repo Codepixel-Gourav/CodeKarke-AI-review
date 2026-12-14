@@ -51,6 +51,25 @@ class CourseController {
                 rs.getTimestamp(4).toInstant().toString()));
     }
 
+    record Version(long id, String archivedAt) {}
+
+    @PostMapping("/api/account/courses/versions/{slug}")
+    List<Version> versions(@PathVariable String slug, @RequestHeader("X-Student") UUID student,
+                           HttpSession session) {
+        requireAdmin(student,session);
+        return db.query("select version_id,archived_at from course_versions where slug=? order by version_id desc",
+            (rs,n) -> new Version(rs.getLong(1),rs.getTimestamp(2).toInstant().toString()),slug);
+    }
+
+    @PostMapping("/api/account/courses/versions/{slug}/{id}")
+    JsonNode version(@PathVariable String slug, @PathVariable long id,
+                     @RequestHeader("X-Student") UUID student, HttpSession session) {
+        requireAdmin(student,session);
+        return db.query("select document from course_versions where slug=? and version_id=?",
+            (rs,n) -> mapper.readTree(rs.getString(1)),slug,id).stream().findFirst()
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
     @Transactional
     @PostMapping("/api/account/courses/{action}")
     List<Edition> edit(@PathVariable String action, @RequestHeader("X-Student") UUID student,
@@ -61,6 +80,11 @@ class CourseController {
             check(slug != null && slug.matches("[a-z][a-z0-9-]{1,59}") &&
                 !Set.of("learning","library","lab","tutor","studio","constructor","prototype").contains(slug));
             UUID next = UUID.randomUUID();
+            // Only archive a live document after the revision check succeeds.
+            var previous = input.revision() != null && (action.equals("publish") || action.equals("unpublish"))
+                ? db.query("select published from course_editions where slug=? and revision=? and published is not null",
+                    (rs,n) -> rs.getString(1),slug,input.revision())
+                : List.<String>of();
             int count;
             if (action.equals("remove")) {
                 count = db.update("delete from course_editions where slug=? and revision=?",slug,input.revision());
@@ -91,6 +115,13 @@ class CourseController {
                 }
             }
             if (count != 1) throw new ResponseStatusException(HttpStatus.CONFLICT);
+            if (!previous.isEmpty()) {
+                db.update("insert into course_versions(slug,document) values(?,?)",slug,previous.get(0));
+                db.update("""
+                    delete from course_versions where slug=? and version_id not in
+                    (select version_id from course_versions where slug=? order by version_id desc limit 20)
+                    """,slug,slug);
+            }
             db.update("insert into course_audit(actor,slug,operation,previous_revision,new_revision) values(?,?,?,?,?)",
                 student,slug,action,input.revision(),action.equals("remove") ? null : next);
         }
