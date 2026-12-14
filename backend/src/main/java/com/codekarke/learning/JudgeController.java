@@ -34,6 +34,29 @@ class JudgeController {
         return Map.of("tasks",Problems.catalog,"server",runner.enabled());
     }
 
+    record Examples(String task, tools.jackson.databind.JsonNode inputs) {}
+
+    @PostMapping("/examples")
+    List<Integer> examples(@RequestHeader("X-Student") UUID id, HttpSession session, @RequestBody Examples request) {
+        accounts.require(session,id);
+        accounts.limit("examples-"+id);
+        var inputs=request.inputs();
+        if (!Problems.has(request.task()) || inputs==null || !inputs.isArray() || inputs.isEmpty() || inputs.size()>5)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        List<Integer> expected=new ArrayList<>();
+        for (var row:inputs) {
+            if (!row.isArray() || row.size()>40) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            List<Integer> values=new ArrayList<>();
+            for (var value:row) {
+                if (!value.isIntegralNumber() || !value.canConvertToInt() || Math.abs((long)value.intValue())>10)
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+                values.add(value.intValue());
+            }
+            expected.add(Problems.answer(request.task(),values));
+        }
+        return expected;
+    }
+
     @PostMapping("/submit")
     Object submit(@RequestHeader("X-Student") UUID id,HttpSession session,@RequestBody Source input) {
         accounts.require(session,id);

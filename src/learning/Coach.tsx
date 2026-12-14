@@ -143,6 +143,38 @@ function Judge({id,hindi}:{id?:string,hindi:boolean}) {
       .then(async r=>{if(r.ok) setLibrary(await r.json())}).catch(()=>{})
     if (id) account<Rewards>('/judge/rewards',{},id).then(setRewards).catch(()=>setResult('Could not load XP. Refresh to retry.'))
   },[id])
+  const [examples,setExamples]=useState('[]\n[4,-1,2,2,0,-3,5]\n[-2,-2,0]')
+  const [checks,setChecks]=useState<{input:string,actual:number,expected:number}[]>([])
+  function clearFeedback() { setChecks([]); setResult('') }
+  async function tryExamples() {
+    clearFeedback()
+    const lines=examples.trim().split(/\r?\n/)
+    if (!examples.trim() || lines.length>5) {
+      setResult(hindi?'एक से पाँच पंक्तियाँ लिखें।':'Enter one to five lines.')
+      return
+    }
+    const inputs:number[][]=[]
+    for (const line of lines) {
+      try {
+        const row=JSON.parse(line)
+        if (!Array.isArray(row) || row.length>40 || !row.every(n=>Number.isInteger(n) && Math.abs(n)<=10)) throw Error()
+        inputs.push(row)
+      } catch {
+        setResult((hindi?'गलत पंक्ति ':'Invalid line ')+(inputs.length+1)+(hindi?'। उदाहरण [1,-2,3]':' · Use up to 40 integers from −10 to 10, e.g. [1,-2,3].'))
+        return
+      }
+    }
+    setBusy(true)
+    const controller=new AbortController()
+    running.current=controller
+    try {
+      const expected=await account<number[]>('/judge/examples',{task,inputs},id)
+      const actual=await execute(language,code,inputs,controller.signal)
+      setChecks(inputs.map((row,i)=>({input:JSON.stringify(row),actual:actual[i],expected:expected[i]})))
+    } catch (error) {
+      setResult(controller.signal.aborted?'Run cancelled.':error instanceof Error?error.message:'Try again.')
+    } finally { running.current=null; setBusy(false) }
+  }
   const draftKey=language+'/'+task
   const code=drafts[draftKey]??starters[language]
   const server=library?.server && language==='JavaScript'
@@ -160,10 +192,10 @@ function Judge({id,hindi}:{id?:string,hindi:boolean}) {
   const problem=tasks.find(t=>t.id===task)??fallback
   const filtered=tasks.filter(t=>(category==='All'||category===t.group) &&
     (!unsolved||!solved.has(t.id)) && (t.title+' '+t.prompt).toLowerCase().includes(search.toLowerCase().trim()))
-  function choose(id:string) {setTask(id);setResult('')}
+  function choose(id:string) {setTask(id);clearFeedback()}
   async function run(review:boolean) {
     setBusy(true)
-    setResult('')
+    clearFeedback()
     try {
       if (review) {
         setResult(await ask(language+' debugging','Review this '+language+' solution in '+(hindi?'Hindi':'English')+
@@ -194,7 +226,7 @@ function Judge({id,hindi}:{id?:string,hindi:boolean}) {
       <small>25 XP per first eligible solve, 10 per correct daily challenge. A first solve or daily attempt keeps your UTC streak alive.</small>
     </article>}
     <nav aria-label="Solution language">{languages.map(lang=>
-      <button key={lang} disabled={busy} aria-pressed={lang===language} onClick={()=>{setLanguage(lang);setResult('')}}>{lang}</button>)}</nav>
+      <button key={lang} disabled={busy} aria-pressed={lang===language} onClick={()=>{setLanguage(lang);clearFeedback()}}>{lang}</button>)}</nav>
     {library?.server && !server && <p>Browser practice · Results count in insights. Only server-verified JavaScript solves earn XP here.</p>}
     {library && <fieldset disabled={busy}>
       <label>Search exercises<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Try median or pairs" /></label>
@@ -217,7 +249,21 @@ function Judge({id,hindi}:{id?:string,hindi:boolean}) {
     {language==='Java' && <p>Write a static solve method inside Main. The first compiler download can take a minute.</p>}
     {current && <p>Best {current.best}/15 · Latest {current.last}/15 · Attempts {current.attempts}</p>}
     <textarea ref={editor} className="coach-code" aria-label={language+' solution'} spellCheck={false} rows={7} disabled={busy} maxLength={1150} value={code}
-      onChange={e=>{setDrafts({...drafts,[draftKey]:e.target.value});setResult('')}} />
+      onChange={e=>{setDrafts({...drafts,[draftKey]:e.target.value});clearFeedback()}} />
+    <details className="judge-examples">
+      <summary>{hindi?'अपने टेस्ट चलाएँ':'Custom tests'}</summary>
+      <p>{hindi?'एक पंक्ति में एक ऐरे लिखें। अधिकतम पाँच टेस्ट। केवल इनपुट सर्वर पर जाता है। अंक और प्रयास नहीं बदलेंगे।':'One array per line, up to five. Code runs in your browser. Only inputs go to the server. No XP or attempts recorded.'}</p>
+      <label>{hindi?'टेस्ट इनपुट':'Test inputs'}
+        <textarea rows={4} spellCheck={false} maxLength={1500} disabled={busy} value={examples}
+          onChange={event=>{setExamples(event.target.value);clearFeedback()}} />
+      </label>
+      <button disabled={!id || busy || !library} onClick={()=>void tryExamples()}>{hindi?'टेस्ट चलाएँ':'Run custom tests'}</button>
+      <ol aria-live="polite">{checks.map(({input,actual,expected},i)=>
+        <li key={i}><strong>{i+1} · {actual===expected?(hindi?'सही':'Pass'):(hindi?'गलत':'Mismatch')}</strong>
+          <code>{input}</code>
+          <span>{hindi?'अपेक्षित':'Expected'} {expected} · {hindi?'मिला':'Received'} {actual}</span>
+        </li>)}</ol>
+    </details>
     {!id && <p>Sign in from My learning on the Java server to submit.</p>}
     <button disabled={!id || busy || !library} onClick={()=>void run(false)}>{hindi?'जमा करें':'Submit solution'}</button>
     {busy && running.current && <button onClick={()=>running.current?.abort()}>Cancel run</button>}

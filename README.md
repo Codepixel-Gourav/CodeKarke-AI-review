@@ -125,6 +125,8 @@ For in-app lecture playback, instructors can use a direct HTTPS .mp4 or .webm fi
 
 ### Multi-language practice and insights
 
+Signed-in learners can open **Custom tests** below the solution editor on the Spring Boot app. Enter one JSON array per line, up to five arrays of at most 40 integers each (−10 through 10). Try `[]`, `[0,0]` and `[-2,3,3]`. The server computes reference answers for these inputs and the browser runs the solution locally. Compare expected and received values before submitting. Custom runs leave attempts, XP, streaks and hidden grading sessions unchanged.
+
 In **My learning → Learning coach → Coding judge**, pick JavaScript, Java, Python or SQL for any of the 106 exercises. Drafts are separate for each language and task until you leave the page. Java uses a static method in Main and the TeaVM library subset. Python uses a WASI runtime. SQL receives a fresh SQLite table named numbers with zero-based idx and integer value columns for each case. Return one integer, including zero for empty input.
 
 Java, Python and SQL run in browser workers. Only the outputs go to Spring Boot for comparison. With JUDGE_NODE configured, browser practice contributes to personal insights while XP requires a server-verified JavaScript solution. With browser-only grading, a first solve in any language earns XP once per exercise. Practice insights show per-language acceptance rates and a review queue for the most recent misses. Counts start when tracking is installed. Graded results persist per account, without storing solution text. The optional AI review button shares the selected draft with the tutor provider.
