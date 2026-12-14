@@ -83,3 +83,12 @@ create table if not exists classroom_questions (
  created timestamp not null default current_timestamp
 );
 create index if not exists classroom_recent on classroom_questions(listing,created);
+create table if not exists sandbox_payments (
+ learner uuid primary key references learners(id) on delete cascade,
+ reference_id varchar(40) not null unique,
+ link_id varchar(80) not null unique,
+ checkout_url varchar(512) not null,
+ amount_paise integer not null,
+ state varchar(16) not null,
+ verified_on date
+);

@@ -154,4 +154,54 @@ class CommunityTest {
         db.update("delete from listings where id=?",room);
         assertEquals(0,db.queryForObject("select count(*) from classroom_questions where listing=?",Integer.class,room));
     }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void testPaymentsRequireProviderConfirmationAndCannotUnlockPremium() {
+        var learner=UUID.randomUUID();
+        var other=UUID.randomUUID();
+        var session=student(learner,"checkout_sample").getSession();
+        var otherSession=student(other,"checkout_other").getSession();
+        var env=new org.springframework.mock.env.MockEnvironment()
+            .withProperty("RAZORPAY_TEST_KEY_ID","rzp_live_rejected")
+            .withProperty("RAZORPAY_TEST_KEY_SECRET","fixture");
+        var disabled=new TestCheckoutController(accounts,db,json,env);
+        assertEquals(java.util.Map.of("enabled",false),disabled.checkout("view",learner,session));
+        assertThrows(ResponseStatusException.class,()->disabled.checkout("create",learner,session));
+        env.setProperty("RAZORPAY_TEST_KEY_ID","rzp_test_demo");
+        var sandbox=new TestCheckoutController(accounts,db,json,env) {
+            int created;
+            final java.util.Map<String,Object> response=new java.util.HashMap<>();
+            @Override tools.jackson.databind.JsonNode exchange(String path,java.util.Map<String,Object> body) {
+                if(body!=null) {
+                    created++;
+                    response.putAll(body);
+                    response.put("id","plink_demo");
+                    response.put("status","created");
+                    response.put("short_url","https://rzp.io/i/example");
+                } else assertEquals("/plink_demo",path);
+                return CommunityTest.this.json.valueToTree(response);
+            }
+        };
+        var initial=sandbox.checkout("create",learner,session);
+        assertEquals(initial,sandbox.checkout("create",learner,session));
+        assertEquals(1,sandbox.created);
+        assertThrows(ResponseStatusException.class,()->sandbox.checkout("verify",learner,otherSession));
+        assertThrows(ResponseStatusException.class,()->sandbox.checkout("verify",other,otherSession));
+        sandbox.response.put("status","paid");
+        sandbox.response.put("amount_paid",1);
+        assertThrows(ResponseStatusException.class,()->sandbox.checkout("verify",learner,session));
+        sandbox.response.put("amount_paid",10000);
+        sandbox.response.put("currency","USD");
+        assertThrows(ResponseStatusException.class,()->sandbox.checkout("verify",learner,session));
+        sandbox.response.put("currency","INR");
+        Object ref=sandbox.response.put("reference_id","unrelated");
+        assertThrows(ResponseStatusException.class,()->sandbox.checkout("verify",learner,session));
+        sandbox.response.put("reference_id",ref);
+        var result=(java.util.Map<?,?>)sandbox.checkout("verify",learner,session);
+        assertEquals("paid",result.get("state"));
+        assertFalse(result.containsKey("url"));
+        assertEquals(result,sandbox.checkout("verify",learner,session));
+        assertNull(db.queryForObject("select premium_until from learners where id=?",java.time.LocalDate.class,learner));
+    }
 }

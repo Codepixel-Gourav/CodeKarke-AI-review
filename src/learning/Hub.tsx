@@ -1,3 +1,4 @@
+import TestCheckout from './TestCheckout'
 import Classroom from './Classroom'
 import { LanguageButton, useHindi } from '../language'
 import { useContext, useEffect, useState } from 'react'
@@ -59,6 +60,7 @@ function Listings({student}:{student:string}) {
   return <>
     {error && <p role="alert">{error}</p>}
     <p>{board.active?'Premium trial through '+board.until+' UTC':'Free membership'} · No automatic billing</p>
+    <TestCheckout student={student}/>
     {board.instructor && <section id="publisher">
       <h2>Instructor dashboard</h2>
       <p>{board.items.filter(i=>i.editable).length} listings you can manage · Only share trusted links. Titles and descriptions are visible to every learner.</p>

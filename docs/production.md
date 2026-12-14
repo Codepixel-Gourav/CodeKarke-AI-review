@@ -99,3 +99,9 @@ The Linux templates in ops are inactive until an operator configures and enables
 To test the full pipeline against a disposable database and local rclone destination, run `CHECK_OFFSITE=1 bash scripts/check-postgres.sh` after packaging. It generates a temporary test key and checks that an encrypted dump restores a seeded learner. No cloud account is required for this test.
 
 The PostgreSQL container needs read access to scripts/init-postgres.sh. On a checkout created with a restrictive umask, run `chmod 644 scripts/init-postgres.sh` before starting the fresh database. This file contains no credentials.
+
+## Optional Razorpay test checkout
+
+The classes page can simulate a one-time checkout. Configure RAZORPAY_TEST_KEY_ID and RAZORPAY_TEST_KEY_SECRET on the server with Razorpay sandbox credentials. Only IDs starting with rzp_test_ are accepted. RAZORPAY_TEST_AMOUNT_PAISE defaults to 10000 (₹100) and accepts integer values from 100 to 1000000. Leave credentials empty to hide the feature.
+
+Sign in, open Classes, jobs and internships and create a test checkout. Follow the hosted link using only Razorpay test details. Return and select Verify test payment. The backend fetches the payment link from Razorpay and checks the link ID, account-bound reference, currency, total and amount paid. It ignores browser claims about payment. Unpaid links are reused until the provider confirms expiration or cancellation. Verified receipts are retained per student. Simulated payments never enable real premium content, billing or recurring charges. Real payments, refunds, subscription renewal and webhooks are outside this sandbox. Existing trials stay under admin control.
