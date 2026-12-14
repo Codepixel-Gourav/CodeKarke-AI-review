@@ -85,3 +85,17 @@ After packaging, run `bash scripts/check-postgres.sh` with Docker Compose, Java,
 ## Release checks
 
 CI exercises the packaged Windows launcher, a 375px Chromium layout, and browser flows against Spring Boot. Before rollout, import the root Maven project into IntelliJ, select JDK 17 or 21 and run CodeKarke Backend. On physical Android and iOS devices test the on-screen keyboard, account recovery, challenge submission, playground runtimes and certificate printing. Validate HTTPS, proxy limits, identity callbacks, backup alerts and restore procedures on your own infrastructure. Review dependencies and access controls with a security reviewer before collecting personal data.
+
+## Optional encrypted off-site backups
+
+The Linux templates in ops are inactive until an operator configures and enables them. This is a separate copy from the daily local PostgreSQL dumps. The script creates a fresh dump, encrypts it with a public key, uploads a unique file, reads the ciphertext back and compares SHA-256 digests. Budget for one download per backup. The script never deletes remote archives.
+
+1. Use a separate recovery machine to create an OpenPGP v4 key with encryption capability. Keep the private key and recovery passphrase securely offline. Import only the public key under the backup service account and verify its 40-character fingerprint through a trusted channel.
+2. Install Bash, GnuPG, OpenSSL, rclone and Docker Compose on the database host. Configure a private rclone remote scoped to a dedicated backup directory with create and read permissions. Enable storage versioning, retention and access alerts at the provider. The service user must already have access to the same Compose project and database environment as the operator. Docker socket access is privileged.
+3. Adapt the service user and repository path in ops/codekarke-backup.service. Provide a protected /etc/codekarke/backup.env file with BACKUP_RECIPIENT set to the verified fingerprint and BACKUP_DEST set to the configured remote path, for example archive:school/postgres. Provide GNUPGHOME, RCLONE_CONFIG and COMPOSE_PROJECT_NAME if the installation uses non-default locations or a custom project name. Keep credentials outside the repository.
+4. Install the service and timer in /etc/systemd/system, run `systemctl daemon-reload`, then `systemctl start codekarke-backup.service` for a controlled first copy. Check the verification digest with `journalctl -u codekarke-backup.service`. After a successful recovery drill enable `systemctl enable --now codekarke-backup.timer`. It runs daily around 03:15 UTC and catches up after downtime. Alert on failure or more than 26 hours since the last verified archive.
+5. On the recovery machine download a selected archive with rclone, check its digest against the recorded value, then use `gpg --output recovery.dump --decrypt archive.dump.gpg` in a protected directory. Restore into a new isolated database using the recovery procedure above. Never replace the running database during a drill.
+
+To test the full pipeline against a disposable database and local rclone destination, run `CHECK_OFFSITE=1 bash scripts/check-postgres.sh` after packaging. It generates a temporary test key and checks that an encrypted dump restores a seeded learner. No cloud account is required for this test.
+
+The PostgreSQL container needs read access to scripts/init-postgres.sh. On a checkout created with a restrictive umask, run `chmod 644 scripts/init-postgres.sh` before starting the fresh database. This file contains no credentials.

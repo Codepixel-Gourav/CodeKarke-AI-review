@@ -52,3 +52,9 @@ compose exec -T postgres createdb -U postgres -O codekarke restorecheck
 compose exec -T postgres pg_restore --exit-on-error -U codekarke -d restorecheck <"$tmp/check.dump"
 test "$(sql -d restorecheck -c "select count(*) from learners where username='restorecheck'")" = 1
 echo 'PostgreSQL restore verified'
+if [[ "${CHECK_OFFSITE:-0}" == 1 ]]; then
+  compose exec -T postgres createdb -U postgres -O codekarke remotecheck
+  COMPOSE_PROJECT_NAME="$project" COMPOSE_ENV_FILES=/dev/null bash scripts/check-offsite.sh
+  test "$(sql -d remotecheck -c "select count(*) from learners where username='restorecheck'")" = 1
+  echo 'Encrypted backup restore verified using a local test destination'
+fi

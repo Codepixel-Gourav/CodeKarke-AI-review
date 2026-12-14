@@ -1,0 +1,15 @@
+[Unit]
+Description=Encrypt and verify a CodeKarke PostgreSQL backup
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=codekarke
+WorkingDirectory=/srv/codekarke
+EnvironmentFile=/etc/codekarke/backup.env
+ExecStart=/usr/bin/bash /srv/codekarke/scripts/offsite-backup.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+TimeoutStartSec=2h
