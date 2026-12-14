@@ -9,6 +9,9 @@ test('mobile practice, weekly contest, discussion and public certificate lifecyc
     headers: { 'X-Student': 'guest' }, data: { username: 'mobile_'+Date.now(), password: 'example-only-password' },
   })
   const id = (await signup.json()).profile.id
+  await page.goto('/#/hub')
+  await expect(page.getByRole('heading',{name:'Browse opportunities'})).toBeVisible()
+  await expect(page.getByText('No matching listings yet.')).toBeVisible()
   const post = (path:string, data:unknown) => api.post('/api/account/'+path,{headers:{'X-Student':id},data})
   const board = await (await post('practice/view',{})).json()
   expect(board.metrics).toBeUndefined()

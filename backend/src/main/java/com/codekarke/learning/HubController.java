@@ -24,7 +24,7 @@ class HubController {
         this.admin=admin;
     }
 
-    record Entry(UUID id, String category, String title, String summary, String link, Long eventTime, boolean premium) {}
+    record Entry(UUID id, String category, String title, String summary, String link, Long eventTime, Boolean premium) {}
     record Listing(Entry entry, String author, boolean editable, boolean saved, Integer saves) {}
 
     private void validate(Entry e) {
@@ -35,7 +35,7 @@ class HubController {
             e.link()==null || e.link().length()>1024 ||
             ("Live class".equals(e.category()) && (e.eventTime()==null || e.eventTime()<System.currentTimeMillis()
                 || e.eventTime()>Instant.now().plus(Duration.ofDays(730)).toEpochMilli())) ||
-            (e.premium() && Set.of("Job","Internship").contains(e.category()))) throw bad;
+            (Boolean.TRUE.equals(e.premium()) && Set.of("Job","Internship").contains(e.category()))) throw bad;
         try {
             var link = URI.create(e.link());
             if (!"https".equals(link.getScheme()) || link.getHost()==null || link.getUserInfo()!=null) throw bad;
@@ -59,11 +59,11 @@ class HubController {
                 Long event = "Live class".equals(input.category()) ? input.eventTime() : null;
                 if (input.id()==null) {
                     db.update("insert into listings(id,author,category,title,summary,link,event_time,premium) values(?,?,?,?,?,?,?,?)",
-                        UUID.randomUUID(),id,input.category(),input.title(),input.summary(),input.link(),event,input.premium());
+                        UUID.randomUUID(),id,input.category(),input.title(),input.summary(),input.link(),event,Boolean.TRUE.equals(input.premium()));
                 } else if (db.update("""
                     update listings set category=?,title=?,summary=?,link=?,event_time=?,premium=?
                     where id=? and (author=? or ?)
-                    """,input.category(),input.title(),input.summary(),input.link(),event,input.premium(),input.id(),id,manager)==0)
+                    """,input.category(),input.title(),input.summary(),input.link(),event,Boolean.TRUE.equals(input.premium()),input.id(),id,manager)==0)
                     throw forbidden;
             }
             case "remove" -> {
