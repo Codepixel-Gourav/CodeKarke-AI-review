@@ -22,6 +22,8 @@ test('Bilingual courses share progress, quiz scores and project checks across la
   await expect(page.getByRole('button',{name:'Completed',exact:true})).toHaveAttribute('aria-pressed','true')
   await page.getByRole('button',{name:'हिन्दी'}).click()
   for (const [course,ids] of Object.entries({
+    git:['commits','branches','review','history','ignore','ranges'],
+    linux:['shell','pipes','permissions','quoting','streams','fields'],
     web:['structure','layout','forms','focus','media','images'],
     javascript:['values','functions','async','totals','groups','immutability'],
     sql:['select','joins','aggregates','transactions','windows','indexes'],
@@ -43,7 +45,7 @@ test('Bilingual courses share progress, quiz scores and project checks across la
 })
 
 test('Hindi courses preserve code, scoring and project IDs and skip edited editions',()=>{
-  for (const id of ['web','javascript','sql','python']) {
+  for (const id of ['git','linux','web','javascript','sql','python']) {
     const source=catalog.find(course=>course.id===id)!
     const {course,project}=hindiEdition(source)!
     expect(course.lessons.map(item=>item.id)).toEqual(source.lessons.map(item=>item.id))

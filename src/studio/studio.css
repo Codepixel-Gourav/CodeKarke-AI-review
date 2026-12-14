@@ -13,3 +13,8 @@
 .studio-row label:first-child, .studio-bar label { flex: 1 1 14rem; }
 .studio-bar { position: sticky; top: 0; background: white; padding-inline: .8rem; box-shadow: 0 4px 14px #0b1e4312; z-index: 1; }
 .studio [role=status] { margin: .75rem; color: #334b71; }
+.course-history { margin-block: 1rem; overflow-wrap: anywhere; }
+.course-history summary { cursor: pointer; color: var(--primary); font-weight: 650; }
+.course-history ol { max-height: 18rem; overflow: auto; }
+.course-history li { padding-block: .6rem; border-bottom: 1px solid var(--border); }
+.course-history li div { font-size: .875rem; }

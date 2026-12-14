@@ -1,6 +1,7 @@
 package com.codekarke.learning;
 
 import java.util.*;
+import org.springframework.transaction.annotation.Transactional;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
@@ -35,11 +36,26 @@ class CourseController {
             (rs,n) -> mapper.readTree(rs.getString(1)));
     }
 
+    private void requireAdmin(UUID student, HttpSession session) {
+        accounts.require(session,student);
+        if (!student.toString().equals(admin)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+
+    record AuditEvent(UUID actor, String slug, String operation, String occurredAt) {}
+
+    @PostMapping("/api/account/courses/history")
+    List<AuditEvent> history(@RequestHeader("X-Student") UUID student, HttpSession session) {
+        requireAdmin(student,session);
+        return db.query("select actor,slug,operation,occurred_at from course_audit order by event_id desc limit 50",
+            (rs,n) -> new AuditEvent(rs.getObject(1,UUID.class),rs.getString(2),rs.getString(3),
+                rs.getTimestamp(4).toInstant().toString()));
+    }
+
+    @Transactional
     @PostMapping("/api/account/courses/{action}")
     List<Edition> edit(@PathVariable String action, @RequestHeader("X-Student") UUID student,
                        HttpSession session, @RequestBody Change input) {
-        accounts.require(session,student);
-        if (!student.toString().equals(admin)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        requireAdmin(student,session);
         String slug = input.slug();
         if (!action.equals("list")) {
             check(slug != null && slug.matches("[a-z][a-z0-9-]{1,59}") &&
@@ -75,6 +91,8 @@ class CourseController {
                 }
             }
             if (count != 1) throw new ResponseStatusException(HttpStatus.CONFLICT);
+            db.update("insert into course_audit(actor,slug,operation,previous_revision,new_revision) values(?,?,?,?,?)",
+                student,slug,action,input.revision(),action.equals("remove") ? null : next);
         }
         return db.query("select slug,revision,draft,published is not null from course_editions order by slug",
             (rs,n) -> new Edition(rs.getString(1),rs.getObject(2,UUID.class),mapper.readTree(rs.getString(3)),rs.getBoolean(4)));

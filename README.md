@@ -89,6 +89,8 @@ Signed-in students can opt into the leaderboard. See [administrator setup](docs/
 
 ## Course Studio
 
+Open **Course activity** in Studio to see the latest 50 successful changes across all courses. The admin-only history starts after this update. Draft, publish, unpublish and removal operations write actor ID, course ID, time and revision references in the same database transaction as the edit. Records survive course removal. The log stores no lesson text and cannot restore an old edition. Older entries remain in the database.
+
 On the Spring Boot app, administrators can open **My learning → Admin panel → Open course studio**. Choose a bundled course or create a course with a stable lowercase ID, for example `data-practice`. Add or reorder lessons, write examples, set correct answers and feedback, and define a project with milestones. Save incomplete work as a draft. Publishing requires complete lessons, distinct answer choices and project checks.
 
 A later draft stays separate from the published edition. Other learners see published changes on reload. Unpublishing a custom course hides it while keeping its draft. Deleting an edition removes its draft and published version. For a bundled course both actions restore the bundled version for learners. The extended Java exercises remain in source while the editor updates the shared lesson fields. Avoid reusing IDs for unrelated content because learning progress follows IDs. GitHub Pages serves the bundled catalog only.
@@ -131,6 +133,6 @@ Choose हिन्दी or English on the homepage, library, dashboard, coach,
 
 Under **My learning → Classes, jobs and internships**, open **Class Q&A** on a live class. Questions and usernames are visible to signed-in learners with access to that listing. The class owner with instructor permission or an administrator can publish and update answers. Moderators and the question author can delete a thread. An open panel refreshes the latest 100 questions every 12 seconds while the tab is visible. The discussion remains available before and after the event. Removing the listing deletes its questions. Premium class access is checked on each request. External meeting links remain available. An optional Jitsi embed supports in-app calls.
 
-The 24 bundled lessons across SQL, Python, JavaScript and HTML/CSS also include Hindi explanations, assignments, quiz questions, capstone instructions and advanced challenges. Switch language in the course header. Code, lesson progress and scores are shared across languages. Published Course Studio editions retain their author's text.
+The 36 bundled lessons across Git, Linux, SQL, Python, JavaScript and HTML/CSS also include Hindi explanations, assignments, quiz questions, capstone instructions and advanced challenges. Switch language in the course header. Code, lesson progress and scores are shared across languages. Published Course Studio editions retain their author's text.
 
 For optional Razorpay sandbox setup, see [test checkout](docs/production.md#optional-razorpay-test-checkout). This verifies simulated payments only and never grants real premium access.

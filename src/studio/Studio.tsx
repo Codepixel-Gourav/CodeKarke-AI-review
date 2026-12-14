@@ -24,6 +24,33 @@ function move<T>(items: T[], index: number, delta: number) {
   items.splice(index + delta, 0, item)
 }
 
+type AuditEvent = { actor: string, slug: string, operation: string, occurredAt: string }
+
+function CourseHistory({ learner, editions }: { learner: string, editions: Edition[] }) {
+  const [open, toggle] = useState(false)
+  const [events, show] = useState<AuditEvent[] | null>()
+  useEffect(() => {
+    if (!open) return
+    let active = true
+    show(undefined)
+    account<AuditEvent[]>('/courses/history', {}, learner).then(
+      result => { if (active) show(result) },
+      () => { if (active) show(null) },
+    )
+    return () => { active = false }
+  }, [open, learner, editions])
+  return <details className="course-history" onToggle={event => toggle(event.currentTarget.open)}>
+    <summary>Course activity · Last 50 changes</summary>
+    {open && (events === undefined ? <p>Loading activity…</p> :
+      events === null ? <p>Could not load activity. Close and reopen to retry.</p> :
+      !events.length ? <p>No changes recorded yet.</p> :
+      <ol>{events.map((event,index) => <li key={index}>
+        <strong>{event.slug}</strong> · {event.operation} · <time dateTime={event.occurredAt}>{new Date(event.occurredAt).toLocaleString()}</time>
+        <div>Admin · {event.actor === learner ? 'You' : event.actor}</div>
+      </li>)}</ol>)}
+  </details>
+}
+
 export default function Studio() {
   const user = useContext(Student)?.snapshot.profile
   const [editions, list] = useState<Edition[]>()
@@ -98,6 +125,7 @@ export default function Studio() {
     <a href="#/learning" onClick={e => { if (dirty && !confirm('Leave without saving?')) e.preventDefault() }}>← My learning</a>
     <h1>Course studio</h1>
     {(!user || !editions) ? <p>{message || (user ? 'Loading…' : 'Sign in as an administrator.')}</p> : <>
+      <CourseHistory learner={user.id} editions={editions} />
       <div className="studio-bar">
         <label>Choose course<select value={selected} disabled={busy} onChange={e => open(e.target.value)}>
           <option value="">Create a course</option>

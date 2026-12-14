@@ -48,6 +48,18 @@ class CourseControllerTest {
         var hidden = editor.edit("unpublish",admin,session,hide).get(0);
         assertTrue(editor.published().isEmpty());
         assertTrue(editor.edit("remove",admin,session,new CourseController.Change("rust",hidden.revision(),null)).isEmpty());
+        var events = editor.history(admin,session);
+        assertEquals(java.util.List.of("remove","unpublish","publish","draft"),
+            events.stream().map(CourseController.AuditEvent::operation).toList());
+        assertTrue(events.stream().allMatch(e -> e.actor().equals(admin) && e.slug().equals("rust")));
+        assertThrows(ResponseStatusException.class, () -> editor.history(admin,new MockHttpSession()));
+        UUID learner = new UUID(0,2);
+        db.update("insert into learners(id,username,password_hash,display_name) values(?,?,?,?)",
+            learner,"reader","unused","reader");
+        session.setAttribute("learner", learner);
+        assertEquals(403, assertThrows(ResponseStatusException.class,
+            () -> editor.history(learner,session)).getStatusCode().value());
+        db.update("delete from learners where id=?",learner);
         db.update("delete from learners where id=?",admin);
     }
 }

@@ -92,3 +92,13 @@ create table if not exists sandbox_payments (
  state varchar(16) not null,
  verified_on date
 );
+
+create table if not exists course_audit (
+  event_id bigint generated always as identity primary key,
+  actor uuid not null,
+  slug varchar(60) not null,
+  operation varchar(16) not null,
+  previous_revision uuid,
+  new_revision uuid,
+  occurred_at timestamp with time zone not null default current_timestamp
+);
