@@ -19,7 +19,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(TutorController.class)
-@Import({ResponseHeaders.class, TutorControllerTest.TestBeans.class})
+@Import({ResponseHeaders.class, MeetingOrigin.class, TutorControllerTest.TestBeans.class})
 class TutorControllerTest {
     private static final String QUESTION = """
             {"topic":"Core Java / Loops","messages":[{"role":"user","content":"Teach me in Hindi."}]}
